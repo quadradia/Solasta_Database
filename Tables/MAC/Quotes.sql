@@ -13,7 +13,7 @@
  * Created: 2026-03-13
  * Dependencies: ACC.DealerTenants, QAL.Leads, MAC.Measurements, MAC.Products, MAC.Promotions,
  *               MAC.TaxRates, MAC.QuoteTypes, MAC.Estimates
- * Migrations: 20261117_2230_AddMAC_QuoteBuilder
+ * Migrations: 20261117_2230_AddMAC_QuoteBuilder, 20261202_2015_AddMAC_QuotesPerFootOnCustomRail
  ******************************************************************************/
 
 SET ANSI_NULLS ON;
@@ -56,6 +56,8 @@ BEGIN
         [PromotionMaxValidityHours] [int] NULL,
         [DiscountPercent] [decimal](9, 6) NOT NULL CONSTRAINT [DF_Quotes_DiscountPercent] DEFAULT ((0)),
         [PercentAppliesToFixedCosts] [bit] NOT NULL CONSTRAINT [DF_Quotes_PercentAppliesToFixedCosts] DEFAULT ((1)),
+        -- Whether the per-foot discount also comes off custom engineered rail (Custom lines); 0 = plain rail only.
+        [PerFootAppliesToCustomRail] [bit] NOT NULL CONSTRAINT [DF_Quotes_PerFootAppliesToCustomRail] DEFAULT ((0)),
         [SpecialDiscountLabel] [nvarchar](100) NULL,
         [SpecialDiscountAmount] [decimal](18, 2) NULL,
         [SpecialDiscountTargetSubtotal] [decimal](18, 2) NULL,
