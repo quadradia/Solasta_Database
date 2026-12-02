@@ -7,7 +7,7 @@
  * Author: Andres Sosa
  * Created: 2026-11-21
  * Dependencies: ACC.DealerTenants, MAC.Products, MAC.Promotions, QAL.Leads
- * Migrations: 20261121_1500_AddPublicEstimatesForMcp
+ * Migrations: 20261121_1500_AddPublicEstimatesForMcp, 20261202_1900_AddMAC_PublicEstimateSourceDrawing
  ******************************************************************************/
 
 SET ANSI_NULLS ON;
@@ -22,7 +22,8 @@ BEGIN
         [DealerTenantId] [int] NOT NULL,
         [Proxy] [varchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
-        -- Where the feet came from: Footprint (building outline), Kml (the person's pins) or Typed.
+        -- Where the feet came from: Footprint (building outline), Kml (the person's pins), Typed, or Drawing
+        -- (the roof plan of an architectural drawing set).
         [Source] [varchar](10) NOT NULL,
         -- The feet measured or estimated, before the uncertainty and the allowance.
         [Feet] [decimal](10, 2) NOT NULL,
@@ -39,7 +40,7 @@ BEGIN
         [StateCode] [char](2) NULL,
         [PostalCode] [varchar](10) NULL,
         [ValidUntil] [datetimeoffset](7) NOT NULL,
-        -- The KML's pins, runs and warnings as the person sent them (JSON), when Source = Kml.
+        -- How the range was priced (JSON); for Drawing also the stored PDF's DOC proxy and the takeoff summary.
         [DetailJson] [nvarchar](max) NULL,
         -- Set when the person asks for a quote.
         [LeadId] [bigint] NULL,
@@ -58,7 +59,7 @@ BEGIN
         CONSTRAINT [FK_PublicEstimates_Promotions] FOREIGN KEY ([PromotionId]) REFERENCES [MAC].[Promotions] ([PromotionID]),
         CONSTRAINT [FK_PublicEstimates_Leads] FOREIGN KEY ([LeadId]) REFERENCES [QAL].[Leads] ([LeadID]),
         CONSTRAINT [UQ_PublicEstimates_Proxy] UNIQUE ([Proxy]),
-        CONSTRAINT [CK_PublicEstimates_Source] CHECK ([Source] IN ('Footprint', 'Kml', 'Typed')),
+        CONSTRAINT [CK_PublicEstimates_Source] CHECK ([Source] IN ('Footprint', 'Kml', 'Typed', 'Drawing')),
         CONSTRAINT [CK_PublicEstimates_Amounts] CHECK ([Feet] > 0 AND [Uncertainty] >= 0 AND [Uncertainty] < 1
                                                    AND [TaxRate] >= 0 AND [LowTotal] >= 0 AND [HighTotal] >= [LowTotal])
     );
