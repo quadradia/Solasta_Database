@@ -3,7 +3,8 @@
  * Schema: MAC
  * Name: QuoteLines
  * Description: The lines of a quote (MAC.Quotes): one per rail location (Front, Side-Left, ...),
- *              one per fixed cost (dormers, gables, height cost) and one per add-on (camera, DVR, ...).
+ *              one per fixed cost (dormers, gables, height cost), one per add-on (DVR, ...) or camera part,
+ *              and one per custom engineered rail piece (Custom, e.g. a curved roofline).
  *              Prices are copied from MAC.Products when the quote is made. Fixed lines carry only
  *              their gross: the estimate prices every fixed cost together as one "Aux - Fixed Costs" row.
  * Author: Andres Sosa
@@ -14,9 +15,13 @@
  *              blocks signing while such a line has no variant chosen. VariantChosenBy/Date say who
  *              picked it: Staff in the quote builder, or the Customer on the signing page, with
  *              the signing link used (VariantChosenSignatureId) (20261120_0300).
+ *              Custom lines are rail engineered for the job, priced at the quote's rail price per foot
+ *              (plus the color's adder) times PriceMultiplier. When one names a Location, the API takes
+ *              its feet off that location's rail row so they are not charged twice (20261202_2000).
  * Dependencies: MAC.Quotes, MAC.Products, INE.StockItems
  * Migrations: 20261117_2230_AddMAC_QuoteBuilder, 20261120_0100_AddINE_PartVariants,
- *             20261120_0300_AddINE_ConvertToVariantsAndQuoteColorChoice, 20261128_1500_AddMAC_CameraCategory
+ *             20261120_0300_AddINE_ConvertToVariantsAndQuoteColorChoice, 20261128_1500_AddMAC_CameraCategory,
+ *             20261202_2000_AddMAC_QuoteLinesCustomRail
  * API mappings: Models/MAC/QuoteLine.cs is written by hand; remove it when the
  *               AutoGenerator produces an equivalent.
  ******************************************************************************/
@@ -31,7 +36,8 @@ BEGIN
     (
         [QuoteLineID] [bigint] IDENTITY(1,1) NOT NULL,
         [QuoteId] [bigint] NOT NULL,
-        -- Rail (one per location), Fixed (dormers, gables, height cost), AddOn (DVR, ...) or Camera (camera system parts).
+        -- Rail (one per location), Fixed (dormers, gables, height cost), AddOn (DVR, ...), Camera (camera system parts)
+        -- or Custom (custom engineered rail, 20261202_2000).
         [LineType] [varchar](10) NOT NULL,
         [SortOrder] [int] NOT NULL CONSTRAINT [DF_QuoteLines_SortOrder] DEFAULT ((0)),
         -- Rail lines: Front, Side-Left, Side-Right, Back, Back - Low, ...
@@ -65,6 +71,8 @@ BEGIN
         [SubTotal] [decimal](18, 2) NULL,
         [Tax] [decimal](18, 2) NULL,
         [Total] [decimal](18, 2) NULL,
+        -- Custom lines: the factor on the rail's price per foot (the API's default is 3); NULL on every other line.
+        [PriceMultiplier] [decimal](9, 4) NULL,
         -- An excluded location is shown but left out of the totals.
         [IsIncluded] [bit] NOT NULL CONSTRAINT [DF_QuoteLines_IsIncluded] DEFAULT ((1)),
         [IsActive] [bit] NOT NULL CONSTRAINT [DF_QuoteLines_IsActive] DEFAULT ((1)),
@@ -79,11 +87,12 @@ BEGIN
         CONSTRAINT [FK_QuoteLines_Products] FOREIGN KEY ([ProductId]) REFERENCES [MAC].[Products] ([ProductID]),
         CONSTRAINT [FK_QuoteLines_StockItems] FOREIGN KEY ([StockItemId]) REFERENCES [INE].[StockItems] ([StockItemID]),
         CONSTRAINT [FK_QuoteLines_QuoteSignatures] FOREIGN KEY ([VariantChosenSignatureId]) REFERENCES [MAC].[QuoteSignatures] ([QuoteSignatureID]),
-        CONSTRAINT [CK_QuoteLines_LineType] CHECK ([LineType] IN ('Rail', 'Fixed', 'AddOn', 'Camera')),
+        CONSTRAINT [CK_QuoteLines_LineType] CHECK ([LineType] IN ('Rail', 'Fixed', 'AddOn', 'Camera', 'Custom')),
         CONSTRAINT [CK_QuoteLines_Location] CHECK ([LineType] <> 'Rail' OR [Location] IS NOT NULL),
         CONSTRAINT [CK_QuoteLines_Quantity] CHECK ([Quantity] >= 0),
         CONSTRAINT [CK_QuoteLines_UnitPrice] CHECK ([UnitPrice] >= 0),
         CONSTRAINT [CK_QuoteLines_ItemDiscount] CHECK ([ItemDiscount] IS NULL OR ([ItemDiscount] >= 0 AND [LineType] IN ('AddOn', 'Camera'))),
+        CONSTRAINT [CK_QuoteLines_PriceMultiplier] CHECK (([LineType] = 'Custom' AND [PriceMultiplier] > 0) OR ([LineType] <> 'Custom' AND [PriceMultiplier] IS NULL)),
         CONSTRAINT [CK_QuoteLines_MeasuredFeet] CHECK ([MeasuredFeet] IS NULL OR [MeasuredFeet] >= 0),
         CONSTRAINT [CK_QuoteLines_VariantPriceAdder] CHECK ([VariantPriceAdder] IS NULL OR [VariantPriceAdder] >= 0),
         CONSTRAINT [CK_QuoteLines_VariantSnapshot] CHECK ([StockItemId] IS NOT NULL OR ([VariantName] IS NULL AND [VariantPriceAdder] IS NULL)),
