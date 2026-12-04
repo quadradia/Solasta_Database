@@ -10,7 +10,7 @@
  * Author: Andres Sosa
  * Created: 2026-11-20
  * Dependencies: ACC.DealerTenants, MAC.Quotes, QAL.Leads, ACE.Customers
- * Migrations: 20261120_0200_AddMAC_InvoicesAndPayments
+ * Migrations: 20261120_0200_AddMAC_InvoicesAndPayments, 20261204_0100_AddNewConstructionPhases
  ******************************************************************************/
 
 SET ANSI_NULLS ON;
@@ -48,6 +48,8 @@ BEGIN
         [TotalAmount] [decimal](18, 2) NOT NULL CONSTRAINT [DF_Invoices_TotalAmount] DEFAULT ((0)),
         -- Sum of the active MAC.PaymentApplications for this invoice.
         [AmountPaid] [decimal](18, 2) NOT NULL CONSTRAINT [DF_Invoices_AmountPaid] DEFAULT ((0)),
+        -- PreWire or Install when a signed quote is invoiced by phase; NULL for the whole quote or a typed invoice (20261204_0100).
+        [Phase] [varchar](10) NULL,
         -- The deposit the quote asked for (shown on the invoice; paid like any other amount).
         [DepositDue] [decimal](18, 2) NULL,
         [Terms] [nvarchar](1000) NULL,
@@ -73,6 +75,7 @@ BEGIN
         CONSTRAINT [CK_Invoices_Amounts] CHECK ([SubTotal] >= 0 AND [DiscountTotal] >= 0 AND [TaxTotal] >= 0
                                               AND [TotalAmount] >= 0 AND [AmountPaid] >= 0
                                               AND [AmountPaid] <= [TotalAmount]),
+        CONSTRAINT [CK_Invoices_Phase] CHECK ([Phase] IS NULL OR ([Phase] IN ('PreWire', 'Install') AND [QuoteId] IS NOT NULL)),
         CONSTRAINT [CK_Invoices_DepositDue] CHECK ([DepositDue] IS NULL OR [DepositDue] >= 0),
         CONSTRAINT [CK_Invoices_SalesTaxRate] CHECK ([SalesTaxRate] IS NULL OR ([SalesTaxRate] >= 0 AND [SalesTaxRate] < 1)),
         CONSTRAINT [CK_Invoices_DueDate] CHECK ([DueDate] IS NULL OR [DueDate] >= [InvoiceDate])
