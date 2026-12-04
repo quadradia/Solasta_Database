@@ -6,6 +6,8 @@
  *              came from (GHL = GoHighLevel contact id), unique per tenant and source.
  *              Sales-assignment columns stay empty until a rep takes the lead.
  *              Changed by 20261117_0340_AddQAL_LeadIntake.
+ *              New-construction details (IsNewConstruction, builder, subdivision, lot, expected framing and
+ *              completion dates) added by 20261204_0100_AddNewConstructionPhases.
  * Author:
  * Created: 2026-03-13
  ******************************************************************************/
@@ -45,6 +47,13 @@ BEGIN
 		[ExternalSource] [varchar](20) NULL,
 		[ExternalId] [nvarchar](100) NULL,
 		[Notes] [nvarchar](4000) NULL,
+		-- New construction (20261204_0100): the house is being built; quoted as a pre-wire during framing, then lights.
+		[IsNewConstruction] [bit] NOT NULL CONSTRAINT [DF_Leads_IsNewConstruction] DEFAULT ((0)),
+		[BuilderName] [nvarchar](150) NULL,
+		[Subdivision] [nvarchar](100) NULL,
+		[LotNumber] [nvarchar](30) NULL,
+		[ExpectedFramingDate] [date] NULL,
+		[ExpectedCompletionDate] [date] NULL,
 		[IsActive] [bit] NOT NULL,
 		[IsDeleted] [bit] NOT NULL,
 		[CreatedById] [uniqueidentifier] NOT NULL,
@@ -211,4 +220,10 @@ FROM sys.indexes
 WHERE name = 'IX_Leads_DealerTenantId_Email' AND object_id = OBJECT_ID('QAL.Leads'))
 CREATE NONCLUSTERED INDEX [IX_Leads_DealerTenantId_Email]
     ON [QAL].[Leads] ([DealerTenantId], [Email]) WHERE [Email] IS NOT NULL
+GO
+
+IF NOT EXISTS (SELECT *
+FROM sys.check_constraints
+WHERE name = 'CK_Leads_ExpectedDates')
+ALTER TABLE [QAL].[Leads] WITH CHECK ADD CONSTRAINT [CK_Leads_ExpectedDates] CHECK ([ExpectedFramingDate] IS NULL OR [ExpectedCompletionDate] IS NULL OR [ExpectedCompletionDate] >= [ExpectedFramingDate])
 GO

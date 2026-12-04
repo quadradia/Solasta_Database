@@ -12,7 +12,7 @@
  * Created: 2026-11-17
  * Dependencies: ACC.DealerTenants
  * Migrations: 20261117_0330_CreateMAC_PricingCatalog, 20261117_2230_AddMAC_QuoteBuilder, 20261121_1500_AddPublicEstimatesForMcp,
- *             20261128_1500_AddMAC_CameraCategory
+ *             20261128_1500_AddMAC_CameraCategory, 20261204_0100_AddNewConstructionPhases
  * API mappings: Models/MAC/PricingCatalog.cs is written by hand; remove it when the
  *               AutoGenerator produces an equivalent.
  ******************************************************************************/
@@ -47,7 +47,7 @@ BEGIN
         CONSTRAINT [PK_Products] PRIMARY KEY CLUSTERED ([ProductID] ASC),
         CONSTRAINT [FK_Products_DealerTenants] FOREIGN KEY ([DealerTenantId])
             REFERENCES [ACC].[DealerTenants] ([DealerTenantID]),
-        CONSTRAINT [CK_Products_Category] CHECK ([Category] IN ('Rail', 'Fixed', 'AddOn', 'Camera')),
+        CONSTRAINT [CK_Products_Category] CHECK ([Category] IN ('Rail', 'Fixed', 'AddOn', 'Camera', 'PreWire')),
         CONSTRAINT [CK_Products_Unit] CHECK ([Unit] IN ('ft', 'each')),
         CONSTRAINT [CK_Products_PricePerUnit] CHECK ([PricePerUnit] >= 0),
         CONSTRAINT [CK_Products_InstallCostPerUnit] CHECK ([InstallCostPerUnit] IS NULL OR [InstallCostPerUnit] >= 0),
