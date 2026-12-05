@@ -87,6 +87,8 @@ BEGIN
         [CreatedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_Quotes_CreatedDate] DEFAULT (SYSDATETIMEOFFSET()),
         [CreatedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_Quotes_CreatedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
         [DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_Quotes_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
+        -- 20261205_0430: changes on every write, so a save made from an old copy of the quote is refused.
+        [RowVersion] [rowversion] NOT NULL,
         CONSTRAINT [PK_Quotes] PRIMARY KEY CLUSTERED ([QuoteID] ASC),
         CONSTRAINT [FK_Quotes_Estimates] FOREIGN KEY ([EstimateId]) REFERENCES [MAC].[Estimates] ([EstimateID]),
         CONSTRAINT [FK_Quotes_QuoteTypes] FOREIGN KEY ([QuoteTypeId]) REFERENCES [MAC].[QuoteTypes] ([QuoteTypeID]),

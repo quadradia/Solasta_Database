@@ -42,6 +42,8 @@ BEGIN
 		[CreatedDate] [datetimeoffset](7) NOT NULL,
 		[CreatedById] [uniqueidentifier] NOT NULL,
 		[DEX_ROW_TS] [datetimeoffset](7) NOT NULL,
+		-- 20261205_0430: changes on every write, so a save made from an old copy of the customer is refused.
+		[RowVersion] [rowversion] NOT NULL,
 		CONSTRAINT [PK_Customers] PRIMARY KEY CLUSTERED
 (
 	[CustomerID] ASC

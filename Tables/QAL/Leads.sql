@@ -61,6 +61,8 @@ BEGIN
 		[ModifiedById] [uniqueidentifier] NOT NULL,
 		[ModifiedDate] [datetimeoffset](7) NOT NULL,
 		[DEX_ROW_TS] [datetimeoffset](7) NOT NULL,
+		-- 20261205_0430: changes on every write, so a save made from an old copy of the lead is refused.
+		[RowVersion] [rowversion] NOT NULL,
 		CONSTRAINT [PK_Leads] PRIMARY KEY CLUSTERED
 (
 	[LeadID] ASC
