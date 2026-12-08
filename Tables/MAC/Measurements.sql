@@ -8,7 +8,7 @@
  * Author: Andres Sosa
  * Created: 2026-11-17
  * Dependencies: ACC.DealerTenants, QAL.Leads, DOC.Documents
- * Migrations: 20261117_0400_CreateMAC_Measurements
+ * Migrations: 20261117_0400_CreateMAC_Measurements, 20261208_2100_AddMAC_MeasurementsRunColors
  * API mappings: Models/MAC/Measurement.cs is written by hand; remove it when the
  *               AutoGenerator produces an equivalent.
  ******************************************************************************/
@@ -45,6 +45,8 @@ BEGIN
         [Notes] [nvarchar](2000) NULL,
         -- Locations measured but not priced (the measuring tool's Include? = No), one per line; NULL = all priced.
         [ExcludedLocations] [nvarchar](400) NULL,
+        -- The color staff picked for each run, JSON of run number to #RRGGBB; NULL = the default palette.
+        [RunColors] [nvarchar](2000) NULL,
         [IsActive] [bit] NOT NULL CONSTRAINT [DF_Measurements_IsActive] DEFAULT ((1)),
         [IsDeleted] [bit] NOT NULL CONSTRAINT [DF_Measurements_IsDeleted] DEFAULT ((0)),
         [ModifiedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_Measurements_ModifiedDate] DEFAULT (SYSDATETIMEOFFSET()),
