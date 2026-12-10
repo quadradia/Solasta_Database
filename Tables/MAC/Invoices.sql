@@ -1,4 +1,4 @@
-/*******************************************************************************
+﻿/*******************************************************************************
  * Object Type: Table
  * Schema: MAC
  * Name: Invoices
@@ -10,7 +10,8 @@
  * Author: Andres Sosa
  * Created: 2026-11-20
  * Dependencies: ACC.DealerTenants, MAC.Quotes, QAL.Leads, ACE.Customers
- * Migrations: 20261120_0200_AddMAC_InvoicesAndPayments, 20261204_0100_AddNewConstructionPhases
+ * Migrations: 20261120_0200_AddMAC_InvoicesAndPayments, 20261204_0100_AddNewConstructionPhases,
+ *             20261209_1900_AddQAL_Builders
  ******************************************************************************/
 
 SET ANSI_NULLS ON;
@@ -50,6 +51,8 @@ BEGIN
         [AmountPaid] [decimal](18, 2) NOT NULL CONSTRAINT [DF_Invoices_AmountPaid] DEFAULT ((0)),
         -- PreWire or Install when a signed quote is invoiced by phase; NULL for the whole quote or a typed invoice (20261204_0100).
         [Phase] [varchar](10) NULL,
+        -- The builder this invoice bills (builder program, 20261209_1900); NULL bills the lead or customer.
+        [BuilderId] [int] NULL,
         -- The deposit the quote asked for (shown on the invoice; paid like any other amount).
         [DepositDue] [decimal](18, 2) NULL,
         [Terms] [nvarchar](1000) NULL,
@@ -94,4 +97,10 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [object_id] = OBJECT_ID(N'MAC.Inv
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [object_id] = OBJECT_ID(N'MAC.Invoices') AND [name] = N'IX_Invoices_QuoteId')
     CREATE NONCLUSTERED INDEX [IX_Invoices_QuoteId] ON [MAC].[Invoices] ([QuoteId]) WHERE [QuoteId] IS NOT NULL;
+
+IF OBJECT_ID(N'MAC.FK_Invoices_Builders', N'F') IS NULL AND OBJECT_ID(N'QAL.Builders', N'U') IS NOT NULL
+    ALTER TABLE [MAC].[Invoices] WITH CHECK ADD CONSTRAINT [FK_Invoices_Builders] FOREIGN KEY ([BuilderId]) REFERENCES [QAL].[Builders] ([BuilderID]);
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [object_id] = OBJECT_ID(N'MAC.Invoices') AND [name] = N'IX_Invoices_BuilderId')
+    CREATE NONCLUSTERED INDEX [IX_Invoices_BuilderId] ON [MAC].[Invoices] ([BuilderId]) WHERE [BuilderId] IS NOT NULL;
 GO

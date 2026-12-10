@@ -7,7 +7,8 @@
  *              Sales-assignment columns stay empty until a rep takes the lead.
  *              Changed by 20261117_0340_AddQAL_LeadIntake.
  *              New-construction details (IsNewConstruction, builder, subdivision, lot, expected framing and
- *              completion dates) added by 20261204_0100_AddNewConstructionPhases.
+ *              completion dates) added by 20261204_0100_AddNewConstructionPhases; the lot's builder and plan in the
+ *              builder program (BuilderId, BuilderPlanId) by 20261209_1900_AddQAL_Builders.
  * Author:
  * Created: 2026-03-13
  ******************************************************************************/
@@ -54,6 +55,9 @@ BEGIN
 		[LotNumber] [nvarchar](30) NULL,
 		[ExpectedFramingDate] [date] NULL,
 		[ExpectedCompletionDate] [date] NULL,
+		-- Builder program (20261209_1900): the lot's builder and plan. BuilderName stays for builders not in the program.
+		[BuilderId] [int] NULL,
+		[BuilderPlanId] [int] NULL,
 		[IsActive] [bit] NOT NULL,
 		[IsDeleted] [bit] NOT NULL,
 		[CreatedById] [uniqueidentifier] NOT NULL,
@@ -228,4 +232,19 @@ IF NOT EXISTS (SELECT *
 FROM sys.check_constraints
 WHERE name = 'CK_Leads_ExpectedDates')
 ALTER TABLE [QAL].[Leads] WITH CHECK ADD CONSTRAINT [CK_Leads_ExpectedDates] CHECK ([ExpectedFramingDate] IS NULL OR [ExpectedCompletionDate] IS NULL OR [ExpectedCompletionDate] >= [ExpectedFramingDate])
+GO
+IF NOT EXISTS (SELECT *
+FROM sys.foreign_keys
+WHERE name = 'FK_Leads_Builders')
+ALTER TABLE [QAL].[Leads]  WITH CHECK ADD  CONSTRAINT [FK_Leads_Builders] FOREIGN KEY([BuilderId])
+REFERENCES [QAL].[Builders] ([BuilderID])
+GO
+IF NOT EXISTS (SELECT *
+FROM sys.foreign_keys
+WHERE name = 'FK_Leads_BuilderPlans')
+ALTER TABLE [QAL].[Leads]  WITH CHECK ADD  CONSTRAINT [FK_Leads_BuilderPlans] FOREIGN KEY([BuilderPlanId])
+REFERENCES [QAL].[BuilderPlans] ([BuilderPlanID])
+GO
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE [object_id] = OBJECT_ID(N'QAL.Leads') AND [name] = N'IX_Leads_BuilderId')
+CREATE NONCLUSTERED INDEX [IX_Leads_BuilderId] ON [QAL].[Leads] ([BuilderId]) WHERE [BuilderId] IS NOT NULL
 GO

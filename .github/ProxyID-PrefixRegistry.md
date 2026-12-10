@@ -129,7 +129,8 @@ A Proxy-ID takes the form:
 
 | Prefix | TypeId | TypeName | Type Table | Description | Registered |
 |--------|--------|----------|------------|-------------|------------|
-| *(none yet — reserved namespace `QL**`)* | | | | | |
+| `QLBD` | — | Builder | *(none; `QAL.Builders.Proxy`)* | A home builder in the new-construction builder program | 2026-12-09 |
+| `QLBP` | — | Builder plan | *(none; `QAL.BuilderPlans.Proxy`)* | A builder's floor plan with its drawing set and template measurement | 2026-12-09 |
 
 ---
 
