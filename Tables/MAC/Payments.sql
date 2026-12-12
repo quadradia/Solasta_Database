@@ -32,9 +32,9 @@ BEGIN
         [CustomerId] [bigint] NULL,
         [PayerName] [nvarchar](150) NOT NULL,
         [PaymentDate] [date] NOT NULL CONSTRAINT [DF_Payments_PaymentDate] DEFAULT (CONVERT([date], SYSDATETIMEOFFSET())),
-        -- Cash, Check, Card, ACH, Wire, Financing, Other.
+        -- Cash, Check, Card, ACH, Wire, Financing, Venmo, Zelle, Other.
         [Method] [varchar](15) NOT NULL,
-        -- Check number, card last four, transaction or financing reference.
+        -- Check number, card last four, Venmo or Zelle confirmation, transaction or financing reference.
         [Reference] [nvarchar](100) NULL,
         [Amount] [decimal](18, 2) NOT NULL,
         -- Sum of the active MAC.PaymentApplications; Amount - AmountApplied is the unapplied credit.
@@ -56,7 +56,7 @@ BEGIN
         CONSTRAINT [FK_Payments_Leads] FOREIGN KEY ([LeadId]) REFERENCES [QAL].[Leads] ([LeadID]),
         CONSTRAINT [FK_Payments_Customers] FOREIGN KEY ([CustomerId]) REFERENCES [ACE].[Customers] ([CustomerID]),
         CONSTRAINT [UQ_Payments_Proxy] UNIQUE ([Proxy]),
-        CONSTRAINT [CK_Payments_Method] CHECK ([Method] IN ('Cash', 'Check', 'Card', 'ACH', 'Wire', 'Financing', 'Other')),
+        CONSTRAINT [CK_Payments_Method] CHECK ([Method] IN ('Cash', 'Check', 'Card', 'ACH', 'Wire', 'Financing', 'Venmo', 'Zelle', 'Other')),
         CONSTRAINT [CK_Payments_Status] CHECK ([Status] IN ('Pending', 'Posted', 'Failed', 'Voided')),
         CONSTRAINT [CK_Payments_Amounts] CHECK ([Amount] > 0 AND [AmountApplied] >= 0 AND [AmountApplied] <= [Amount]),
         CONSTRAINT [CK_Payments_Voided] CHECK ([Status] = 'Posted' OR [AmountApplied] = 0)
