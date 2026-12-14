@@ -32,7 +32,12 @@ BEGIN
         -- Sent to the gateway as its merchant reference (Cybersource clientReferenceInformation.code);
         -- unique per tenant so a retried request is never charged twice.
         [MerchantReference] [varchar](50) NOT NULL,
+        -- What the card or account was charged, surcharge included.
         [Amount] [decimal](18, 2) NOT NULL,
+        -- The part of Amount that is a credit card surcharge.
+        [SurchargeAmount] [decimal](18, 2) NOT NULL CONSTRAINT [DF_TransactionRequests_SurchargeAmount] DEFAULT ((0)),
+        -- The card's funding source from the gateway's BIN lookup (CREDIT, DEBIT, PREPAID, ...); NULL when not looked up.
+        [CardFundingSource] [varchar](20) NULL,
         [CurrencyCode] [char](3) NOT NULL CONSTRAINT [DF_TransactionRequests_CurrencyCode] DEFAULT ('USD'),
         -- Current state: the status of the latest response (OK, PENDING, DECLINED, ERROR, VOID, REFUND, RETURNED...).
         [TransactionStatusId] [varchar](20) NOT NULL CONSTRAINT [DF_TransactionRequests_TransactionStatusId] DEFAULT ('UND'),
@@ -84,6 +89,7 @@ BEGIN
         CONSTRAINT [FK_TransactionRequests_TransactionStatuses] FOREIGN KEY ([TransactionStatusId]) REFERENCES [MCH].[TransactionStatuses] ([TransactionStatusID]),
         CONSTRAINT [UQ_TransactionRequests_Proxy] UNIQUE ([Proxy]),
         CONSTRAINT [CK_TransactionRequests_Amount] CHECK ([Amount] > 0),
+        CONSTRAINT [CK_TransactionRequests_SurchargeAmount] CHECK ([SurchargeAmount] >= 0 AND [SurchargeAmount] < [Amount]),
         CONSTRAINT [CK_TransactionRequests_CardLast4] CHECK ([CardLast4] IS NULL OR [CardLast4] NOT LIKE '%[^0-9]%'),
         CONSTRAINT [CK_TransactionRequests_BankAccountLast4] CHECK ([BankAccountLast4] IS NULL OR [BankAccountLast4] NOT LIKE '%[^0-9]%'),
         CONSTRAINT [CK_TransactionRequests_BankRoutingNumber] CHECK ([BankRoutingNumber] IS NULL OR [BankRoutingNumber] NOT LIKE '%[^0-9]%'),

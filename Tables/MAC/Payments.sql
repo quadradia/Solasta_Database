@@ -39,6 +39,9 @@ BEGIN
         [Amount] [decimal](18, 2) NOT NULL,
         -- Sum of the active MAC.PaymentApplications; Amount - AmountApplied is the unapplied credit.
         [AmountApplied] [decimal](18, 2) NOT NULL CONSTRAINT [DF_Payments_AmountApplied] DEFAULT ((0)),
+        -- The part of Amount that is a credit card surcharge (MCH.DealerGatewaySettings.CardSurchargePercent).
+        -- It is never applied to an invoice; the credit to apply is Amount - SurchargeAmount - AmountApplied.
+        [SurchargeAmount] [decimal](18, 2) NOT NULL CONSTRAINT [DF_Payments_SurchargeAmount] DEFAULT ((0)),
         -- Posted or Voided. A payment is voided only after every application is removed.
         [Status] [varchar](10) NOT NULL CONSTRAINT [DF_Payments_Status] DEFAULT ('Posted'),
         [Notes] [nvarchar](2000) NULL,
@@ -58,7 +61,8 @@ BEGIN
         CONSTRAINT [UQ_Payments_Proxy] UNIQUE ([Proxy]),
         CONSTRAINT [CK_Payments_Method] CHECK ([Method] IN ('Cash', 'Check', 'Card', 'ACH', 'Wire', 'Financing', 'Venmo', 'Zelle', 'Other')),
         CONSTRAINT [CK_Payments_Status] CHECK ([Status] IN ('Pending', 'Posted', 'Failed', 'Voided')),
-        CONSTRAINT [CK_Payments_Amounts] CHECK ([Amount] > 0 AND [AmountApplied] >= 0 AND [AmountApplied] <= [Amount]),
+        CONSTRAINT [CK_Payments_Amounts] CHECK ([Amount] > 0 AND [SurchargeAmount] >= 0 AND [SurchargeAmount] < [Amount]
+                                                 AND [AmountApplied] >= 0 AND [AmountApplied] <= [Amount] - [SurchargeAmount]),
         CONSTRAINT [CK_Payments_Voided] CHECK ([Status] = 'Posted' OR [AmountApplied] = 0)
     );
 END;

@@ -25,6 +25,9 @@ BEGIN
         [UseSandbox] [bit] NOT NULL CONSTRAINT [DF_DealerGatewaySettings_UseSandbox] DEFAULT ((1)),
         [AcceptsCards] [bit] NOT NULL CONSTRAINT [DF_DealerGatewaySettings_AcceptsCards] DEFAULT ((1)),
         [AcceptsAch] [bit] NOT NULL CONSTRAINT [DF_DealerGatewaySettings_AcceptsAch] DEFAULT ((0)),
+        -- Surcharge on credit card payments as a fraction (0.0300 = 3%), NULL = none. Only cards the BIN lookup
+        -- reports as CREDIT pay it; debit, prepaid and unknown cards never do. At most 3% (Visa cap).
+        [CardSurchargePercent] [decimal](5, 4) NULL,
         -- The account new transactions use; one active default per tenant.
         [IsDefault] [bit] NOT NULL CONSTRAINT [DF_DealerGatewaySettings_IsDefault] DEFAULT ((1)),
         [IsActive] [bit] NOT NULL CONSTRAINT [DF_DealerGatewaySettings_IsActive] DEFAULT ((1)),
@@ -35,6 +38,8 @@ BEGIN
         [CreatedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_DealerGatewaySettings_CreatedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
         [DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_DealerGatewaySettings_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
         CONSTRAINT [PK_DealerGatewaySettings] PRIMARY KEY CLUSTERED ([DealerGatewaySettingID] ASC),
+        CONSTRAINT [CK_DealerGatewaySettings_CardSurchargePercent] CHECK ([CardSurchargePercent] IS NULL
+            OR ([CardSurchargePercent] > 0 AND [CardSurchargePercent] <= 0.03)),
         CONSTRAINT [FK_DealerGatewaySettings_DealerTenants] FOREIGN KEY ([DealerTenantId]) REFERENCES [ACC].[DealerTenants] ([DealerTenantID]),
         CONSTRAINT [FK_DealerGatewaySettings_MerchantGateways] FOREIGN KEY ([MerchantGatewayId]) REFERENCES [MCH].[MerchantGateways] ([MerchantGatewayID])
     );
