@@ -11,12 +11,12 @@ IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'UserRecruitRegistrations' 
 BEGIN
 CREATE TABLE [RSU].[UserRecruitRegistrations](
 	[UserRecruitRegistrationID] [int] IDENTITY(1,1) NOT NULL,
+	[UserRecruitAddressId] [int] NULL,
 	[UniqueRegistrationId] [uniqueidentifier] NOT NULL,
 	[InvitedByUserResourceId] [int] NULL,
 	[ExistingUserResourceId] [int] NULL,
 	[RegistrationDate] [datetime] NULL,
 	[RecruitedByUserResourceId] [int] NULL,
-	[UserRecruitAddressId] [int] NULL,
 	[SSN] [nvarchar](50) NULL,
 	[FirstName] [nvarchar](50) NULL,
 	[MiddleName] [nvarchar](50) NULL,
@@ -65,6 +65,7 @@ CREATE TABLE [RSU].[UserRecruitRegistrations](
 	[ModifiedById] [uniqueidentifier] NOT NULL,
 	[CreatedDate] [datetimeoffset](7) NOT NULL,
 	[CreatedById] [uniqueidentifier] NOT NULL,
+	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_UserRecruitRegistrations_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
  CONSTRAINT [PK_UserRecruitRegistrations] PRIMARY KEY CLUSTERED 
 (
 	[UserRecruitRegistrationID] ASC

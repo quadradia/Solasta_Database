@@ -15,11 +15,11 @@ BEGIN
     CREATE TABLE [AFL].[BucksTransactions]
     (
         [BucksTransactionID] [bigint] IDENTITY(1,1) NOT NULL,
+        [Proxy] [varchar](100) NOT NULL,
+        [PartKey] [varchar](6) NOT NULL,
         [DealerTenantId] [int] NOT NULL,
         [AffiliateId] [bigint] NOT NULL,
         [BucksTransactionTypeId] [int] NOT NULL,
-        [Proxy] [varchar](100) NOT NULL,
-        [PartKey] [varchar](6) NOT NULL,
         -- Whole Bucks; 1 Buck = $1 store credit. Credits are positive, debits negative.
         [Amount] [int] NOT NULL,
         [TransactionDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_BucksTransactions_TransactionDate] DEFAULT (SYSDATETIMEOFFSET()),

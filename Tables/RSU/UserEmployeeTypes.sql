@@ -14,11 +14,12 @@ CREATE TABLE [RSU].[UserEmployeeTypes](
 	[UserEmployeeTypeName] [nvarchar](50) NOT NULL,
 	[IsActive] [bit] NOT NULL,
 	[IsDeleted] [bit] NOT NULL,
-	[CreatedById] [uniqueidentifier] NOT NULL,
-	[CreatedDate] [datetimeoffset](7) NOT NULL,
-	[ModifiedById] [uniqueidentifier] NOT NULL,
 	[ModifiedDate] [datetimeoffset](7) NOT NULL,
-	[DEX_ROW] [int] IDENTITY(1,1) NOT NULL,
+	[ModifiedById] [uniqueidentifier] NOT NULL,
+	[CreatedDate] [datetimeoffset](7) NOT NULL,
+	[CreatedById] [uniqueidentifier] NOT NULL,
+	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_UserEmployeeTypes_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
+	[DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
  CONSTRAINT [PK_UserEmployeeTypes] PRIMARY KEY CLUSTERED 
 (
 	[UserEmployeeTypeID] ASC

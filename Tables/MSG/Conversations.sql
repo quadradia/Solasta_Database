@@ -22,11 +22,11 @@ BEGIN
     CREATE TABLE [MSG].[Conversations]
     (
         [ConversationID] [bigint] IDENTITY(1,1) NOT NULL,
+        [Proxy] [varchar](100) NOT NULL,
+        [PartKey] [varchar](6) NOT NULL,
         [DealerTenantId] [int] NOT NULL,
         [LeadId] [bigint] NULL,
         [CustomerId] [bigint] NULL,
-        [Proxy] [varchar](100) NOT NULL,
-        [PartKey] [varchar](6) NOT NULL,
         -- Lowercase base32, random; never derived from ids.
         [ReplyKey] [varchar](16) NOT NULL,
         [DisplayName] [nvarchar](150) NULL,

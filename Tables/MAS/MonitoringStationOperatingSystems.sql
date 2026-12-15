@@ -22,7 +22,7 @@ CREATE TABLE [MAS].[MonitoringStationOperatingSystems](
 	[CreatedDate] [datetimeoffset](7) NOT NULL,
 	[CreatedById] [uniqueidentifier] NOT NULL,
 	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL,
-	[DEX_ROW] [int] IDENTITY(1,1) NOT NULL,
+	[DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
  CONSTRAINT [PK_MonitoringStationOperatingSystems] PRIMARY KEY CLUSTERED 
 (
 	[MonitoringStationOperatingSystemID] ASC

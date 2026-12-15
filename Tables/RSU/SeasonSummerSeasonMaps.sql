@@ -12,6 +12,14 @@ BEGIN
 CREATE TABLE [RSU].[SeasonSummerSeasonMaps](
 	[SeasonSummerID] [int] NOT NULL,
 	[SeasonID] [int] NOT NULL,
+	[IsActive] [bit] NOT NULL CONSTRAINT [DF_SeasonSummerSeasonMaps_IsActive] DEFAULT ((1)),
+	[IsDeleted] [bit] NOT NULL CONSTRAINT [DF_SeasonSummerSeasonMaps_IsDeleted] DEFAULT ((0)),
+	[ModifiedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_SeasonSummerSeasonMaps_ModifiedDate] DEFAULT (SYSDATETIMEOFFSET()),
+	[ModifiedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_SeasonSummerSeasonMaps_ModifiedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
+	[CreatedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_SeasonSummerSeasonMaps_CreatedDate] DEFAULT (SYSDATETIMEOFFSET()),
+	[CreatedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_SeasonSummerSeasonMaps_CreatedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
+	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_SeasonSummerSeasonMaps_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
+	[DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
  CONSTRAINT [PK_SeasonSummerSeason_Map] PRIMARY KEY CLUSTERED 
 (
 	[SeasonSummerID] ASC,

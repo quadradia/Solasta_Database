@@ -14,8 +14,8 @@ BEGIN
 	CREATE TABLE [RSU].[Seasons]
 	(
 		[SeasonID] [int] IDENTITY(1,1) NOT NULL,
-		[PreSeasonID] [int] NULL,
 		[DealerTenantId] [int] NOT NULL,
+		[PreSeasonID] [int] NULL,
 		[SeasonName] [nvarchar](50) NOT NULL,
 		[StartDate] [datetimeoffset](7) NULL,
 		[EndDate] [datetimeoffset](7) NULL,

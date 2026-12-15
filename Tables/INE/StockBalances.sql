@@ -30,8 +30,12 @@ BEGIN
         [LastMovementId] [bigint] NULL,
         [QuantityOnHand] [decimal](19, 4) NOT NULL CONSTRAINT [DF_StockBalances_QuantityOnHand] DEFAULT ((0)),
         [QuantityAllocated] [decimal](19, 4) NOT NULL CONSTRAINT [DF_StockBalances_QuantityAllocated] DEFAULT ((0)),
+        [IsActive] [bit] NOT NULL CONSTRAINT [DF_StockBalances_IsActive] DEFAULT ((1)),
+        [IsDeleted] [bit] NOT NULL CONSTRAINT [DF_StockBalances_IsDeleted] DEFAULT ((0)),
         [ModifiedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_StockBalances_ModifiedDate] DEFAULT (SYSDATETIMEOFFSET()),
+        [ModifiedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_StockBalances_ModifiedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
         [CreatedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_StockBalances_CreatedDate] DEFAULT (SYSDATETIMEOFFSET()),
+        [CreatedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_StockBalances_CreatedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
         [DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_StockBalances_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
         CONSTRAINT [PK_StockBalances] PRIMARY KEY CLUSTERED ([StockBalanceID] ASC),
         CONSTRAINT [FK_StockBalances_DealerTenants] FOREIGN KEY ([DealerTenantId])

@@ -26,9 +26,9 @@ BEGIN
 		[IsActive] [bit] NOT NULL,
 		[IsDeleted] [bit] NOT NULL,
 		[ModifiedDate] [datetimeoffset](7) NOT NULL,
-		[ModifiedById] [bigint] NOT NULL,
+		[ModifiedById] [uniqueidentifier] NOT NULL,
 		[CreatedDate] [datetimeoffset](7) NOT NULL,
-		[CreatedById] [bigint] NOT NULL,
+		[CreatedById] [uniqueidentifier] NOT NULL,
 		[DEX_ROW_TS] [datetimeoffset](7) NOT NULL,
 		CONSTRAINT [PK_EstimatePhotos] PRIMARY KEY CLUSTERED
 (
@@ -60,7 +60,7 @@ GO
 IF NOT EXISTS (SELECT *
 FROM sys.objects
 WHERE name = 'DF_EstimatePhotos_ModifiedById' AND type = 'D')
-ALTER TABLE [MAC].[EstimatePhotos] ADD  CONSTRAINT [DF_EstimatePhotos_ModifiedById]  DEFAULT ((0)) FOR [ModifiedById]
+ALTER TABLE [MAC].[EstimatePhotos] ADD  CONSTRAINT [DF_EstimatePhotos_ModifiedById]  DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A') FOR [ModifiedById]
 GO
 
 IF NOT EXISTS (SELECT *
@@ -72,7 +72,7 @@ GO
 IF NOT EXISTS (SELECT *
 FROM sys.objects
 WHERE name = 'DF_EstimatePhotos_CreatedById' AND type = 'D')
-ALTER TABLE [MAC].[EstimatePhotos] ADD  CONSTRAINT [DF_EstimatePhotos_CreatedById]  DEFAULT ((0)) FOR [CreatedById]
+ALTER TABLE [MAC].[EstimatePhotos] ADD  CONSTRAINT [DF_EstimatePhotos_CreatedById]  DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A') FOR [CreatedById]
 GO
 
 IF NOT EXISTS (SELECT *

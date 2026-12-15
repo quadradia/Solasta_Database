@@ -18,6 +18,8 @@ CREATE TABLE [MAC].[AddressTypes](
 	[ModifiedById] [uniqueidentifier] NOT NULL,
 	[CreatedDate] [datetimeoffset](7) NOT NULL,
 	[CreatedById] [uniqueidentifier] NOT NULL,
+	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_AddressTypes_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
+	[DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
  CONSTRAINT [PK_AddressTypes] PRIMARY KEY CLUSTERED 
 (
 	[AddressTypeID] ASC

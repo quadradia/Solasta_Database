@@ -27,9 +27,12 @@ BEGIN
 		[LanguageId] [nvarchar](50) NOT NULL,
 		[TeamLocationId] [int] NULL,
 		[SeasonId] [int] NULL,
-		[SalesRepId] [varchar](10) NULL,
 		[LeadSourceId] [int] NOT NULL,
 		[LeadDispositionId] [int] NOT NULL,
+		-- Builder program (20261209_1900): the lot's builder and plan. BuilderName stays for builders not in the program.
+		[BuilderId] [int] NULL,
+		[BuilderPlanId] [int] NULL,
+		[SalesRepId] [varchar](10) NULL,
 		[LeadDispositionDateChange] [datetimeoffset](7) NULL,
 		[Prefix] [nvarchar](50) NULL,
 		[FirstName] [nvarchar](50) NOT NULL,
@@ -55,18 +58,15 @@ BEGIN
 		[LotNumber] [nvarchar](30) NULL,
 		[ExpectedFramingDate] [date] NULL,
 		[ExpectedCompletionDate] [date] NULL,
-		-- Builder program (20261209_1900): the lot's builder and plan. BuilderName stays for builders not in the program.
-		[BuilderId] [int] NULL,
-		[BuilderPlanId] [int] NULL,
-		[IsActive] [bit] NOT NULL,
-		[IsDeleted] [bit] NOT NULL,
-		[CreatedById] [uniqueidentifier] NOT NULL,
-		[CreatedDate] [datetimeoffset](7) NOT NULL,
-		[ModifiedById] [uniqueidentifier] NOT NULL,
-		[ModifiedDate] [datetimeoffset](7) NOT NULL,
-		[DEX_ROW_TS] [datetimeoffset](7) NOT NULL,
 		-- 20261205_0430: changes on every write, so a save made from an old copy of the lead is refused.
 		[RowVersion] [rowversion] NOT NULL,
+		[IsActive] [bit] NOT NULL,
+		[IsDeleted] [bit] NOT NULL,
+		[ModifiedDate] [datetimeoffset](7) NOT NULL,
+		[ModifiedById] [uniqueidentifier] NOT NULL,
+		[CreatedDate] [datetimeoffset](7) NOT NULL,
+		[CreatedById] [uniqueidentifier] NOT NULL,
+		[DEX_ROW_TS] [datetimeoffset](7) NOT NULL,
 		CONSTRAINT [PK_Leads] PRIMARY KEY CLUSTERED
 (
 	[LeadID] ASC

@@ -13,8 +13,6 @@ CREATE TABLE [MAS].[MasAccounts](
 	[MasAccountID] [bigint] NOT NULL,
 	[PremiseAddressId] [bigint] NULL,
 	[CustomerAddressId] [bigint] NULL,
-	[PrimaryIndustryNumberId] [bigint] NULL,
-	[SecondaryIndustryNumberId] [bigint] NULL,
 	[MasAccountSiteTypeId] [varchar](20) NULL,
 	[MasAccountSystemTypeId] [varchar](20) NULL,
 	[MasAccountCellularTypeId] [varchar](20) NULL,
@@ -23,9 +21,11 @@ CREATE TABLE [MAS].[MasAccounts](
 	[MasAccountSignalFormatTypeId] [smallint] NULL,
 	[MasAccountTemplateId] [int] NULL,
 	[MonitoringStationOperatingSystemId] [varchar](50) NULL,
+	[FundingSourceId] [int] NULL,
+	[PrimaryIndustryNumberId] [bigint] NULL,
+	[SecondaryIndustryNumberId] [bigint] NULL,
 	[TechId] [varchar](10) NULL,
 	[MasAccountSubmitId] [bigint] NULL,
-	[FundingSourceId] [int] NULL,
 	[MasAccountName] [nvarchar](150) NOT NULL,
 	[MasAccountDescription] [nvarchar](max) NULL,
 	[PanelCode] [varchar](50) NULL,
@@ -41,8 +41,8 @@ CREATE TABLE [MAS].[MasAccounts](
 	[ModifiedById] [uniqueidentifier] NOT NULL,
 	[CreatedDate] [datetimeoffset](7) NOT NULL,
 	[CreatedById] [uniqueidentifier] NOT NULL,
-	[DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
 	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL,
+	[DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
  CONSTRAINT [PK_MasAccounts] PRIMARY KEY CLUSTERED 
 (
 	[MasAccountID] ASC

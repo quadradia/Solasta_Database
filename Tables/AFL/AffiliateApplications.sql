@@ -15,11 +15,11 @@ BEGIN
     CREATE TABLE [AFL].[AffiliateApplications]
     (
         [AffiliateApplicationID] [bigint] IDENTITY(1,1) NOT NULL,
+        [Proxy] [varchar](100) NOT NULL,
+        [PartKey] [varchar](6) NOT NULL,
         [DealerTenantId] [int] NOT NULL,
         [AffiliateApplicationTypeId] [int] NOT NULL CONSTRAINT [DF_AffiliateApplications_AffiliateApplicationTypeId] DEFAULT (1),
         [AffiliateId] [bigint] NULL,
-        [Proxy] [varchar](100) NOT NULL,
-        [PartKey] [varchar](6) NOT NULL,
         [Status] [varchar](20) NOT NULL CONSTRAINT [DF_AffiliateApplications_Status] DEFAULT ('Pending'),
         [FirstName] [nvarchar](50) NOT NULL,
         [LastName] [nvarchar](50) NOT NULL,

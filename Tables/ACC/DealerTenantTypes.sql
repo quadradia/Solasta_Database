@@ -17,9 +17,9 @@ CREATE TABLE [ACC].[DealerTenantTypes](
 	[IsActive] [bit] NOT NULL,
 	[IsDeleted] [bit] NOT NULL,
 	[ModifiedDate] [datetimeoffset](7) NOT NULL,
-	[ModifiedById] [int] NOT NULL,
+	[ModifiedById] [uniqueidentifier] NOT NULL,
 	[CreatedDate] [datetimeoffset](7) NOT NULL,
-	[CreatedById] [int] NOT NULL,
+	[CreatedById] [uniqueidentifier] NOT NULL,
 	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL,
  CONSTRAINT [PK_DealerTenantTypes] PRIMARY KEY CLUSTERED
 (
@@ -43,7 +43,7 @@ ALTER TABLE [ACC].[DealerTenantTypes] ADD  CONSTRAINT [DF_TenantTypes_ModifiedDa
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE name = 'DF_TenantTypes_ModifiedById' AND type = 'D')
-ALTER TABLE [ACC].[DealerTenantTypes] ADD  CONSTRAINT [DF_TenantTypes_ModifiedById]  DEFAULT ((0)) FOR [ModifiedById]
+ALTER TABLE [ACC].[DealerTenantTypes] ADD  CONSTRAINT [DF_TenantTypes_ModifiedById]  DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A') FOR [ModifiedById]
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE name = 'DF_TenantTypes_CreatedDate' AND type = 'D')
@@ -51,7 +51,7 @@ ALTER TABLE [ACC].[DealerTenantTypes] ADD  CONSTRAINT [DF_TenantTypes_CreatedDat
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE name = 'DF_TenantTypes_CreatedById' AND type = 'D')
-ALTER TABLE [ACC].[DealerTenantTypes] ADD  CONSTRAINT [DF_TenantTypes_CreatedById]  DEFAULT ((0)) FOR [CreatedById]
+ALTER TABLE [ACC].[DealerTenantTypes] ADD  CONSTRAINT [DF_TenantTypes_CreatedById]  DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A') FOR [CreatedById]
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE name = 'DF_TenantTypes_DEX_ROW_TS' AND type = 'D')

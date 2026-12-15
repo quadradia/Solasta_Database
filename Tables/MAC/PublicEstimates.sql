@@ -19,19 +19,21 @@ BEGIN
     CREATE TABLE [MAC].[PublicEstimates]
     (
         [PublicEstimateID] [bigint] IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] [int] NOT NULL,
         [Proxy] [varchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
+        [DealerTenantId] [int] NOT NULL,
+        [ProductId] [int] NOT NULL,
+        [PromotionId] [int] NULL,
+        -- Set when the person asks for a quote.
+        [LeadId] [bigint] NULL,
         -- Where the feet came from: Footprint (building outline), Kml (the person's pins), Typed, or Drawing
         -- (the roof plan of an architectural drawing set).
         [Source] [varchar](10) NOT NULL,
         -- The feet measured or estimated, before the uncertainty and the allowance.
         [Feet] [decimal](10, 2) NOT NULL,
         [Uncertainty] [decimal](5, 4) NOT NULL,
-        [ProductId] [int] NOT NULL,
         -- The color or other variant chosen, if any (INE.StockItems).
         [VariantStockItemId] [int] NULL,
-        [PromotionId] [int] NULL,
         [TaxRate] [decimal](9, 6) NOT NULL,
         -- Totals with tax, rounded to $50.
         [LowTotal] [decimal](12, 2) NOT NULL,
@@ -42,8 +44,6 @@ BEGIN
         [ValidUntil] [datetimeoffset](7) NOT NULL,
         -- How the range was priced (JSON); for Drawing also the stored PDF's DOC proxy and the takeoff summary.
         [DetailJson] [nvarchar](max) NULL,
-        -- Set when the person asks for a quote.
-        [LeadId] [bigint] NULL,
         -- The MCP session that asked, for rate limits and support. Not personal data.
         [ClientSessionId] [varchar](100) NULL,
         [IsActive] [bit] NOT NULL CONSTRAINT [DF_PublicEstimates_IsActive] DEFAULT ((1)),

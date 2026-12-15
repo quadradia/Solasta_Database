@@ -22,11 +22,11 @@ BEGIN
     CREATE TABLE [MSG].[Messages]
     (
         [MessageID] [bigint] IDENTITY(1,1) NOT NULL,
+        [Proxy] [varchar](100) NOT NULL,
+        [PartKey] [varchar](6) NOT NULL,
         [DealerTenantId] [int] NOT NULL,
         [ConversationId] [bigint] NOT NULL,
         [MessageTemplateId] [int] NULL,
-        [Proxy] [varchar](100) NOT NULL,
-        [PartKey] [varchar](6) NOT NULL,
         -- SMS (MMS when it has attachments) or Email.
         [Channel] [varchar](10) NOT NULL,
         [Direction] [varchar](10) NOT NULL,

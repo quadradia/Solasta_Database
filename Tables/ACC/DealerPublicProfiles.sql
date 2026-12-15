@@ -20,6 +20,8 @@ BEGIN
     (
         [DealerPublicProfileID] [int] IDENTITY(1,1) NOT NULL,
         [DealerTenantId] [int] NOT NULL,
+        -- The ACC.Users row the API signs in as for this dealer's public requests (audit columns, session context).
+        [ServiceUserId] [uniqueidentifier] NULL,
         -- Lower-case URL name: mcp.mysolasta.com/d/{Slug}/mcp and api/public/{Slug}/...
         [Slug] [varchar](40) NOT NULL,
         [DisplayName] [nvarchar](100) NOT NULL,
@@ -35,8 +37,6 @@ BEGIN
         [KmlUncertainty] [decimal](5, 4) NOT NULL CONSTRAINT [DF_DealerPublicProfiles_KmlUncertainty] DEFAULT ((0.10)),
         -- How long an estimate is good for.
         [EstimateValidityDays] [int] NOT NULL CONSTRAINT [DF_DealerPublicProfiles_EstimateValidityDays] DEFAULT ((30)),
-        -- The ACC.Users row the API signs in as for this dealer's public requests (audit columns, session context).
-        [ServiceUserId] [uniqueidentifier] NULL,
         [IsActive] [bit] NOT NULL CONSTRAINT [DF_DealerPublicProfiles_IsActive] DEFAULT ((1)),
         [IsDeleted] [bit] NOT NULL CONSTRAINT [DF_DealerPublicProfiles_IsDeleted] DEFAULT ((0)),
         [ModifiedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_DealerPublicProfiles_ModifiedDate] DEFAULT (SYSDATETIMEOFFSET()),

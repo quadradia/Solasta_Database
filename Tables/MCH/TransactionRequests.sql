@@ -17,9 +17,9 @@ BEGIN
     CREATE TABLE [MCH].[TransactionRequests]
     (
         [TransactionRequestID] [bigint] IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] [int] NOT NULL,
         [Proxy] [varchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
+        [DealerTenantId] [int] NOT NULL,
         [MchTransactionTypeId] [int] NOT NULL,
         [MerchantGatewayId] [smallint] NOT NULL,
         [DealerGatewaySettingId] [int] NULL,
@@ -29,6 +29,8 @@ BEGIN
         [CustomerId] [bigint] NULL,
         -- The payment a sale created, or the payment a refund or void reverses.
         [PaymentId] [bigint] NULL,
+        -- Current state: the status of the latest response (OK, PENDING, DECLINED, ERROR, VOID, REFUND, RETURNED...).
+        [TransactionStatusId] [varchar](20) NOT NULL CONSTRAINT [DF_TransactionRequests_TransactionStatusId] DEFAULT ('UND'),
         -- Sent to the gateway as its merchant reference (Cybersource clientReferenceInformation.code);
         -- unique per tenant so a retried request is never charged twice.
         [MerchantReference] [varchar](50) NOT NULL,
@@ -39,8 +41,6 @@ BEGIN
         -- The card's funding source from the gateway's BIN lookup (CREDIT, DEBIT, PREPAID, ...); NULL when not looked up.
         [CardFundingSource] [varchar](20) NULL,
         [CurrencyCode] [char](3) NOT NULL CONSTRAINT [DF_TransactionRequests_CurrencyCode] DEFAULT ('USD'),
-        -- Current state: the status of the latest response (OK, PENDING, DECLINED, ERROR, VOID, REFUND, RETURNED...).
-        [TransactionStatusId] [varchar](20) NOT NULL CONSTRAINT [DF_TransactionRequests_TransactionStatusId] DEFAULT ('UND'),
         [PayerFirstName] [nvarchar](50) NULL,
         [PayerLastName] [nvarchar](50) NULL,
         [PayerEmail] [nvarchar](256) NULL,

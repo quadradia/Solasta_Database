@@ -18,10 +18,10 @@ BEGIN
     CREATE TABLE [ACE].[Appointments]
     (
         [AppointmentID] [bigint] IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] [int] NOT NULL,
-        [AppointmentTypeId] [int] NOT NULL,
         [Proxy] [varchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
+        [DealerTenantId] [int] NOT NULL,
+        [AppointmentTypeId] [int] NOT NULL,
         -- Who it is with: a lead, a customer (which keeps its LeadId), a contact's conversation, or several of
         -- them for the same person. At least one is set.
         [LeadId] [bigint] NULL,
