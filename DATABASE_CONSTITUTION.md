@@ -215,18 +215,19 @@ Before committing, every migration must be:
 | Position | Group | Description |
 |----------|-------|-------------|
 | 1 | **Primary Key** | Identity/PK column(s) always first |
-| 2 | **Foreign Keys** | All FK columns immediately after the PK, grouped together |
-| 3 | **Business Columns** | Payload/domain-specific columns |
-| 4 | **Audit Columns** | Always last — see required set below |
+| 2 | **Proxy-ID** | `[Proxy]` then `[PartKey]`, right after the PK (entity tables only, see Article XV) |
+| 3 | **Foreign Keys** | All FK columns right after the PK (and Proxy/PartKey), grouped together |
+| 4 | **Business Columns** | Payload/domain-specific columns |
+| 5 | **Audit Columns** | Always last — see required set below |
 
 **Required audit column order (bottom of every table):**
 ```sql
 [IsActive]      [bit]               NOT NULL,
 [IsDeleted]     [bit]               NOT NULL,
 [ModifiedDate]  [datetimeoffset](7) NOT NULL,
-[ModifiedById]  [int]               NOT NULL,  -- or uniqueidentifier per schema convention
+[ModifiedById]  [uniqueidentifier]  NOT NULL,
 [CreatedDate]   [datetimeoffset](7) NOT NULL,
-[CreatedById]   [int]               NOT NULL,  -- or uniqueidentifier per schema convention
+[CreatedById]   [uniqueidentifier]  NOT NULL,
 [DEX_ROW_TS]    [datetimeoffset](7) NOT NULL
 ```
 
@@ -249,15 +250,18 @@ Full audit tail for a table **without** an identity PK:
 [IsActive]      [bit]               NOT NULL,
 [IsDeleted]     [bit]               NOT NULL,
 [ModifiedDate]  [datetimeoffset](7) NOT NULL,
-[ModifiedById]  [int]               NOT NULL,
+[ModifiedById]  [uniqueidentifier]  NOT NULL,
 [CreatedDate]   [datetimeoffset](7) NOT NULL,
-[CreatedById]   [int]               NOT NULL,
+[CreatedById]   [uniqueidentifier]  NOT NULL,
 [DEX_ROW_TS]    [datetimeoffset](7) NOT NULL,
 [DEX_ROW]       [bigint]            IDENTITY(1,1) NOT NULL   -- surrogate identity, last column
 ```
 
 **Rules:**
 - ❌ **Never** add FK columns after business or audit columns
+- ❌ **Never** put `Proxy`/`PartKey` anywhere but right after the PK
+- ❌ **Never** use `int`/`bigint` for `CreatedById`/`ModifiedById`: they are `uniqueidentifier` (the API's `HistoricalEntity` reads them as `Guid`)
+- ❌ **Never** use `ALTER TABLE ... ADD` for any column (business columns included) on a table whose audit columns already exist: it lands after `DEX_ROW_TS`/`DEX_ROW`. Recreate the table instead
 - ❌ **Never** use `ALTER TABLE ... ADD` to append a column that is logically a FK — this physically places it at the end; a table recreation migration is required to restore proper order
 - ❌ **Never** add `DEX_ROW` to a table that already has an `IDENTITY` column
 - ❌ **Never** declare `DEX_ROW` as `INT` — it must be `BIGINT`

@@ -31,8 +31,8 @@ The table must include:
 - Standard header comment block (Object Type, Schema, Name, Description, Author, Created date)
 - `[Id] INT IDENTITY(1,1) NOT NULL` primary key with constraint named `PK_<tableName>`
 - All columns with explicit `NULL` / `NOT NULL`
-- Audit columns: `[CreatedDate] DATETIME2 NOT NULL DEFAULT GETUTCDATE()`, `[CreatedBy] NVARCHAR(50) NULL`, `[ModifiedDate] DATETIME2 NULL`, `[ModifiedBy] NVARCHAR(50) NULL`
-- Soft-delete columns if appropriate: `[IsDeleted] BIT NOT NULL DEFAULT 0`
+- Columns in the order of `DATABASE_CONSTITUTION.md` Article V Section 4: PK, then `[Proxy]` and `[PartKey]` (entity tables), then FKs, then business columns, then the audit columns
+- Audit columns last, in this order: `[IsActive] bit`, `[IsDeleted] bit`, `[ModifiedDate] datetimeoffset(7)`, `[ModifiedById] uniqueidentifier`, `[CreatedDate] datetimeoffset(7)`, `[CreatedById] uniqueidentifier`, `[DEX_ROW_TS] datetimeoffset(7)` (all NOT NULL), and `[DEX_ROW] bigint IDENTITY(1,1) NOT NULL` only when the PK is not an identity column
 - `GO` after the statement
 
 Ask me for any column details you need. Once created, provide test queries to verify the table exists and columns are correct.
