@@ -17,10 +17,11 @@ CREATE TABLE [RSU].[SiteCodes](
 	[IsDefault] [bit] NOT NULL,
 	[IsActive] [bit] NOT NULL,
 	[IsDeleted] [bit] NOT NULL,
-	[CreatedById] [uniqueidentifier] NOT NULL,
-	[CreatedDate] [datetimeoffset](7) NOT NULL,
-	[ModifiedById] [uniqueidentifier] NOT NULL,
 	[ModifiedDate] [datetimeoffset](7) NOT NULL,
+	[ModifiedById] [uniqueidentifier] NOT NULL,
+	[CreatedDate] [datetimeoffset](7) NOT NULL,
+	[CreatedById] [uniqueidentifier] NOT NULL,
+	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_SiteCodes_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
  CONSTRAINT [PK_SiteCodes] PRIMARY KEY CLUSTERED 
 (
 	[SiteCodeID] ASC

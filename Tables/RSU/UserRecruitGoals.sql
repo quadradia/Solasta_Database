@@ -20,6 +20,7 @@ CREATE TABLE [RSU].[UserRecruitGoals](
 	[ModifiedById] [uniqueidentifier] NOT NULL,
 	[CreatedDate] [datetimeoffset](7) NOT NULL,
 	[CreatedById] [uniqueidentifier] NOT NULL,
+	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_UserRecruitGoals_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
  CONSTRAINT [PK_UserRecruitGoals] PRIMARY KEY CLUSTERED 
 (
 	[UserRecruitGoalID] ASC

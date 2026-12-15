@@ -15,10 +15,10 @@ BEGIN
 	(
 		[TeamLocationID] [int] IDENTITY(1,1) NOT NULL,
 		[DealerTenantId] [int] NOT NULL,
-		[CreatedFromTeamLocationId] [int] NULL,
 		[SeasonId] [int] NOT NULL,
 		[PoliticalStateId] [varchar](4) NOT NULL,
 		[PoliticalTimeZoneId] [int] NOT NULL,
+		[CreatedFromTeamLocationId] [int] NULL,
 		[GpSalesTerritoryId] [varchar](15) NULL,
 		[IvOfficeId] [int] NULL,
 		[AeOfficeId] [int] NULL,

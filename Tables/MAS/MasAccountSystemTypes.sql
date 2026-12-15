@@ -18,8 +18,8 @@ CREATE TABLE [MAS].[MasAccountSystemTypes](
 	[ModifiedById] [uniqueidentifier] NOT NULL,
 	[CreatedDate] [datetimeoffset](7) NOT NULL,
 	[CreatedById] [uniqueidentifier] NOT NULL,
-	[DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
 	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL,
+	[DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
  CONSTRAINT [PK_MasAccountSystemTypes] PRIMARY KEY CLUSTERED 
 (
 	[MasAccountSystemTypeID] ASC

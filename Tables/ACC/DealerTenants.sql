@@ -19,10 +19,10 @@ BEGIN
 	CREATE TABLE [ACC].[DealerTenants]
 	(
 		[DealerTenantID] [int] IDENTITY(1,1) NOT NULL,
-		[DealerTenantTypeId] [int] NOT NULL,
-		[PoliticalTimeZoneId] [int] NOT NULL,
 		[Proxy] [varchar](100) NOT NULL,
 		[PartKey] [varchar](6) NOT NULL,
+		[DealerTenantTypeId] [int] NOT NULL,
+		[PoliticalTimeZoneId] [int] NOT NULL,
 		[DealerTenantName] [nvarchar](100) NOT NULL,
 		[DealerTenantDescription] [nvarchar](max) NULL,
 		[DealerPrefix] [char](3) NOT NULL,

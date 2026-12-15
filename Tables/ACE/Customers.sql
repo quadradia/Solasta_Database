@@ -35,6 +35,8 @@ BEGIN
 		[SSN] [nvarchar](50) NULL,
 		[Username] [nvarchar](50) NULL,
 		[Password] [nvarchar](50) NULL,
+		-- 20261205_0430: changes on every write, so a save made from an old copy of the customer is refused.
+		[RowVersion] [rowversion] NOT NULL,
 		[IsActive] [bit] NOT NULL,
 		[IsDeleted] [bit] NOT NULL,
 		[ModifiedDate] [datetimeoffset](7) NOT NULL,
@@ -42,8 +44,6 @@ BEGIN
 		[CreatedDate] [datetimeoffset](7) NOT NULL,
 		[CreatedById] [uniqueidentifier] NOT NULL,
 		[DEX_ROW_TS] [datetimeoffset](7) NOT NULL,
-		-- 20261205_0430: changes on every write, so a save made from an old copy of the customer is refused.
-		[RowVersion] [rowversion] NOT NULL,
 		CONSTRAINT [PK_Customers] PRIMARY KEY CLUSTERED
 (
 	[CustomerID] ASC

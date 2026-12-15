@@ -15,7 +15,13 @@ CREATE TABLE [AUD].[AuditActionColumns](
 	[ColumnName] [nvarchar](500) NOT NULL,
 	[OldValue] [nvarchar](500) NULL,
 	[NewValue] [nvarchar](500) NULL,
+	[IsActive] [bit] NOT NULL CONSTRAINT [DF_AuditActionColumns_IsActive] DEFAULT ((1)),
+	[IsDeleted] [bit] NOT NULL CONSTRAINT [DF_AuditActionColumns_IsDeleted] DEFAULT ((0)),
+	[ModifiedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_AuditActionColumns_ModifiedDate] DEFAULT (SYSDATETIMEOFFSET()),
+	[ModifiedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_AuditActionColumns_ModifiedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
 	[CreatedDate] [datetimeoffset](7) NOT NULL,
+	[CreatedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_AuditActionColumns_CreatedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
+	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_AuditActionColumns_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
  CONSTRAINT [PK_AuditActionColumns] PRIMARY KEY CLUSTERED 
 (
 	[AuditActionColumnID] ASC

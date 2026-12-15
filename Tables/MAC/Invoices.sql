@@ -23,15 +23,17 @@ BEGIN
     CREATE TABLE [MAC].[Invoices]
     (
         [InvoiceID] [bigint] IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] [int] NOT NULL,
         [Proxy] [varchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
-        -- INV-{n}, unique per tenant.
-        [InvoiceNumber] [nvarchar](30) NOT NULL,
+        [DealerTenantId] [int] NOT NULL,
         -- The signed quote it was made from, if any.
         [QuoteId] [bigint] NULL,
         [LeadId] [bigint] NULL,
         [CustomerId] [bigint] NULL,
+        -- The builder this invoice bills (builder program, 20261209_1900); NULL bills the lead or customer.
+        [BuilderId] [int] NULL,
+        -- INV-{n}, unique per tenant.
+        [InvoiceNumber] [nvarchar](30) NOT NULL,
         -- Draft, Issued, PartiallyPaid, Paid, Void. Only a Draft's lines and totals change.
         [Status] [varchar](20) NOT NULL CONSTRAINT [DF_Invoices_Status] DEFAULT ('Draft'),
         [InvoiceDate] [date] NOT NULL CONSTRAINT [DF_Invoices_InvoiceDate] DEFAULT (CONVERT([date], SYSDATETIMEOFFSET())),
@@ -51,8 +53,6 @@ BEGIN
         [AmountPaid] [decimal](18, 2) NOT NULL CONSTRAINT [DF_Invoices_AmountPaid] DEFAULT ((0)),
         -- PreWire or Install when a signed quote is invoiced by phase; NULL for the whole quote or a typed invoice (20261204_0100).
         [Phase] [varchar](10) NULL,
-        -- The builder this invoice bills (builder program, 20261209_1900); NULL bills the lead or customer.
-        [BuilderId] [int] NULL,
         -- The deposit the quote asked for (shown on the invoice; paid like any other amount).
         [DepositDue] [decimal](18, 2) NULL,
         [Terms] [nvarchar](1000) NULL,

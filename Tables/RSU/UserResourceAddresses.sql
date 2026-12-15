@@ -25,6 +25,7 @@ CREATE TABLE [RSU].[UserResourceAddresses](
 	[ModifiedById] [uniqueidentifier] NOT NULL,
 	[CreatedDate] [datetimeoffset](7) NOT NULL,
 	[CreatedById] [uniqueidentifier] NOT NULL,
+	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_UserResourceAddresses_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
  CONSTRAINT [PK_UserResourceAddresses] PRIMARY KEY CLUSTERED 
 (
 	[UserResourceAddressID] ASC

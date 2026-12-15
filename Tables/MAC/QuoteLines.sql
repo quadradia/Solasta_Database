@@ -38,22 +38,22 @@ BEGIN
     (
         [QuoteLineID] [bigint] IDENTITY(1,1) NOT NULL,
         [QuoteId] [bigint] NOT NULL,
+        [ProductId] [int] NULL,
+        -- The chosen variant (INE.StockItems child) when the product comes in colors/options.
+        [StockItemId] [int] NULL,
+        [VariantChosenSignatureId] [bigint] NULL,
         -- Rail (one per location), Fixed (dormers, gables, height cost), AddOn (DVR, ...), Camera (camera system parts)
         -- Custom (custom engineered rail, 20261202_2000) or PreWire (new construction pre-wire, 20261204_0100).
         [LineType] [varchar](10) NOT NULL,
         [SortOrder] [int] NOT NULL CONSTRAINT [DF_QuoteLines_SortOrder] DEFAULT ((0)),
         -- Rail lines: Front, Side-Left, Side-Right, Back, Back - Low, ...
         [Location] [nvarchar](30) NULL,
-        [ProductId] [int] NULL,
-        -- The chosen variant (INE.StockItems child) when the product comes in colors/options.
-        [StockItemId] [int] NULL,
         -- Snapshots of the variant at quote time: its name (e.g. Black) and per-unit price adder.
         [VariantName] [nvarchar](50) NULL,
         [VariantPriceAdder] [decimal](19, 4) NULL,
         -- Who chose the variant: Staff (quote builder) or Customer (signing page), when, and with which link.
         [VariantChosenBy] [varchar](10) NULL,
         [VariantChosenDate] [datetimeoffset](7) NULL,
-        [VariantChosenSignatureId] [bigint] NULL,
         [Sku] [varchar](20) NOT NULL,
         [Description] [nvarchar](200) NOT NULL,
         -- Rail lines: measured feet before the allowance, when known.

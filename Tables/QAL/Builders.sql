@@ -20,9 +20,9 @@ BEGIN
     CREATE TABLE [QAL].[Builders]
     (
         [BuilderID] [int] IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] [int] NOT NULL,
         [Proxy] [nvarchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
+        [DealerTenantId] [int] NOT NULL,
         -- The company, e.g. "Ivory Homes". Unique per tenant among active builders.
         [Name] [nvarchar](150) NOT NULL,
         [ContactName] [nvarchar](100) NULL,

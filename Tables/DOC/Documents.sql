@@ -13,10 +13,10 @@ BEGIN
     CREATE TABLE [DOC].[Documents]
     (
         [DocumentID] BIGINT IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] INT NOT NULL,
-        [DocumentTypeId] INT NOT NULL CONSTRAINT [DF_Documents_DocumentTypeId] DEFAULT (1),
         [Proxy] VARCHAR(100) NOT NULL,
         [PartKey] VARCHAR(6) NOT NULL,
+        [DealerTenantId] INT NOT NULL,
+        [DocumentTypeId] INT NOT NULL CONSTRAINT [DF_Documents_DocumentTypeId] DEFAULT (1),
         [FileName] NVARCHAR(255) NOT NULL,
         [Title] NVARCHAR(255) NOT NULL,
         [Description] NVARCHAR(2000) NULL,

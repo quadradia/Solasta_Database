@@ -30,6 +30,8 @@ BEGIN
         [ReferrerUrl] [nvarchar](2000) NULL,
         [IsConverted] [bit] NOT NULL,
         [ConvertedDate] [datetimeoffset](7) NULL,
+        [IsActive] [bit] NOT NULL CONSTRAINT [DF_TokenClicks_IsActive] DEFAULT ((1)),
+        [IsDeleted] [bit] NOT NULL CONSTRAINT [DF_TokenClicks_IsDeleted] DEFAULT ((0)),
         [ModifiedDate] [datetimeoffset](7) NOT NULL,
         [ModifiedById] [uniqueidentifier] NOT NULL,
         [CreatedDate] [datetimeoffset](7) NOT NULL,

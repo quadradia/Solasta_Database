@@ -41,11 +41,11 @@ BEGIN
         [ProductId] [int] NULL,
         -- Set on a variant: the parent catalog entry it is a choice of (one level deep).
         [ParentStockItemId] [int] NULL,
+        [DefaultVendorId] [int] NULL,
         -- Required on a variant: what the customer picks, e.g. Black. Unique per parent.
         [VariantName] [nvarchar](50) NULL,
         -- Customer-facing extra per unit added to the product price on quotes (0 = none).
         [PriceAdder] [decimal](19, 4) NOT NULL CONSTRAINT [DF_StockItems_PriceAdder] DEFAULT ((0)),
-        [DefaultVendorId] [int] NULL,
         [Sku] [nvarchar](30) NOT NULL,
         [Name] [nvarchar](150) NOT NULL,
         [Description] [nvarchar](1000) NULL,

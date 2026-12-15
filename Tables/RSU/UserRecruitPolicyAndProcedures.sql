@@ -18,6 +18,7 @@ CREATE TABLE [RSU].[UserRecruitPolicyAndProcedures](
 	[ModifiedById] [uniqueidentifier] NOT NULL,
 	[CreatedDate] [datetimeoffset](7) NOT NULL,
 	[CreatedById] [uniqueidentifier] NOT NULL,
+	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_UserRecruitPolicyAndProcedures_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
  CONSTRAINT [PK_UserRecruitPolicyAndProcedures] PRIMARY KEY CLUSTERED 
 (
 	[UserRecruitPolicyAndProcedureID] ASC

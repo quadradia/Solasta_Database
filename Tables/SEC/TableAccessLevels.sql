@@ -12,12 +12,19 @@ BEGIN
 CREATE TABLE [SEC].[TableAccessLevels](
 	[TableAccessLevelID] [int] IDENTITY(1,1) NOT NULL,
 	[RoleId] [uniqueidentifier] NOT NULL,
-	[SchemaName] [varchar](50) NULL,
-	[TableName] [varchar](100) NULL,
 	[CreateAccessLevelId] [tinyint] NOT NULL,
 	[ReadAccessLevelId] [tinyint] NOT NULL,
 	[UpdateAccessLevelId] [tinyint] NOT NULL,
 	[DeleteAccessLevelId] [tinyint] NOT NULL,
+	[SchemaName] [varchar](50) NULL,
+	[TableName] [varchar](100) NULL,
+	[IsActive] [bit] NOT NULL CONSTRAINT [DF_TableAccessLevels_IsActive] DEFAULT ((1)),
+	[IsDeleted] [bit] NOT NULL CONSTRAINT [DF_TableAccessLevels_IsDeleted] DEFAULT ((0)),
+	[ModifiedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_TableAccessLevels_ModifiedDate] DEFAULT (SYSDATETIMEOFFSET()),
+	[ModifiedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_TableAccessLevels_ModifiedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
+	[CreatedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_TableAccessLevels_CreatedDate] DEFAULT (SYSDATETIMEOFFSET()),
+	[CreatedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_TableAccessLevels_CreatedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
+	[DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_TableAccessLevels_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
  CONSTRAINT [PK_TableAccessLevels] PRIMARY KEY CLUSTERED 
 (
 	[TableAccessLevelID] ASC

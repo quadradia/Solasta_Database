@@ -19,17 +19,17 @@ BEGIN
     CREATE TABLE [QAL].[BuilderPlans]
     (
         [BuilderPlanID] [int] IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] [int] NOT NULL,
-        [BuilderId] [int] NOT NULL,
         [Proxy] [nvarchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
-        -- The plan's name, e.g. "The Aspen", and its elevation, e.g. "B" (NULL when the builder has only one).
-        [Name] [nvarchar](100) NOT NULL,
-        [Elevation] [nvarchar](30) NULL,
+        [DealerTenantId] [int] NOT NULL,
+        [BuilderId] [int] NOT NULL,
         -- The drawing set (PDF) in DOC.
         [DocumentId] [bigint] NULL,
         -- The reviewed measurement new lots on this plan copy (on any lead, usually the first lot built).
         [MeasurementId] [bigint] NULL,
+        -- The plan's name, e.g. "The Aspen", and its elevation, e.g. "B" (NULL when the builder has only one).
+        [Name] [nvarchar](100) NOT NULL,
+        [Elevation] [nvarchar](30) NULL,
         [Notes] [nvarchar](max) NULL,
         [IsActive] [bit] NOT NULL CONSTRAINT [DF_BuilderPlans_IsActive] DEFAULT ((1)),
         [IsDeleted] [bit] NOT NULL CONSTRAINT [DF_BuilderPlans_IsDeleted] DEFAULT ((0)),

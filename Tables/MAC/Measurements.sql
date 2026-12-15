@@ -22,10 +22,12 @@ BEGIN
     CREATE TABLE [MAC].[Measurements]
     (
         [MeasurementID] [bigint] IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] [int] NOT NULL,
-        [LeadId] [bigint] NOT NULL,
         [Proxy] [varchar](100) NOT NULL,
         [PartKey] [varchar](20) NOT NULL,
+        [DealerTenantId] [int] NOT NULL,
+        [LeadId] [bigint] NOT NULL,
+        -- The uploaded KML file.
+        [DocumentId] [bigint] NULL,
         [Title] [nvarchar](255) NOT NULL,
         -- KML (Google Earth file) or Manual (feet typed in).
         [Source] [varchar](10) NOT NULL CONSTRAINT [DF_Measurements_Source] DEFAULT ('KML'),
@@ -35,8 +37,6 @@ BEGIN
         [LengthBasis] [varchar](10) NOT NULL CONSTRAINT [DF_Measurements_LengthBasis] DEFAULT ('Sloped'),
         -- Added to each location's feet before rounding (the workbook's 10%).
         [AllowancePct] [decimal](5,2) NOT NULL CONSTRAINT [DF_Measurements_AllowancePct] DEFAULT ((10.00)),
-        -- The uploaded KML file.
-        [DocumentId] [bigint] NULL,
         -- Where the east/north feet of the points are measured from (the average pin position).
         [OriginLatitude] [float] NULL,
         [OriginLongitude] [float] NULL,

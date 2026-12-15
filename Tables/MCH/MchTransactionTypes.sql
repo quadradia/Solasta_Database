@@ -29,6 +29,7 @@ BEGIN
         [CreatedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_MchTransactionTypes_CreatedDate] DEFAULT (SYSDATETIMEOFFSET()),
         [CreatedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_MchTransactionTypes_CreatedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
         [DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_MchTransactionTypes_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
+        [DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
         CONSTRAINT [PK_MchTransactionTypes] PRIMARY KEY CLUSTERED ([MchTransactionTypeID] ASC),
         CONSTRAINT [CK_MchTransactionTypes_PaymentMethod] CHECK ([PaymentMethod] IN ('Card', 'ACH')),
         CONSTRAINT [CK_MchTransactionTypes_Operation] CHECK ([Operation] IN ('Sale', 'Refund', 'Void'))

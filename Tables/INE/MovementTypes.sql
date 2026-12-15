@@ -41,6 +41,7 @@ BEGIN
         [CreatedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_MovementTypes_CreatedDate] DEFAULT (SYSDATETIMEOFFSET()),
         [CreatedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_MovementTypes_CreatedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
         [DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_MovementTypes_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
+        [DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
         CONSTRAINT [PK_MovementTypes] PRIMARY KEY CLUSTERED ([MovementTypeID] ASC),
         CONSTRAINT [UQ_MovementTypes_Code] UNIQUE ([Code])
     );

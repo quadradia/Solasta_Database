@@ -23,13 +23,13 @@ BEGIN
     CREATE TABLE [MAC].[Payments]
     (
         [PaymentID] [bigint] IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] [int] NOT NULL,
         [Proxy] [varchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
-        -- PAY-{n}, unique per tenant.
-        [PaymentNumber] [nvarchar](30) NOT NULL,
+        [DealerTenantId] [int] NOT NULL,
         [LeadId] [bigint] NULL,
         [CustomerId] [bigint] NULL,
+        -- PAY-{n}, unique per tenant.
+        [PaymentNumber] [nvarchar](30) NOT NULL,
         [PayerName] [nvarchar](150) NOT NULL,
         [PaymentDate] [date] NOT NULL CONSTRAINT [DF_Payments_PaymentDate] DEFAULT (CONVERT([date], SYSDATETIMEOFFSET())),
         -- Cash, Check, Card, ACH, Wire, Financing, Venmo, Zelle, Other.

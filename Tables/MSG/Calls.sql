@@ -20,12 +20,12 @@ BEGIN
     CREATE TABLE [MSG].[Calls]
     (
         [CallID] [bigint] IDENTITY(1,1) NOT NULL,
+        [Proxy] [varchar](100) NOT NULL,
+        [PartKey] [varchar](6) NOT NULL,
         [DealerTenantId] [int] NOT NULL,
         [ConversationId] [bigint] NOT NULL,
         -- The recording, copied from Twilio into DOC once the call ends.
         [RecordingDocumentId] [bigint] NULL,
-        [Proxy] [varchar](100) NOT NULL,
-        [PartKey] [varchar](6) NOT NULL,
         -- Outbound (staff called the contact). Inbound is reserved for calls to Solasta's number.
         [Direction] [varchar](10) NOT NULL,
         -- Initiated (asked Twilio), RingingStaff, RingingContact, InProgress, then Completed, NoAnswer, Busy,

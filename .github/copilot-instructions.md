@@ -344,21 +344,24 @@ When suggesting deployment scripts or creating comprehensive deployments:
 
 ## Common Patterns
 
-### Audit Columns
-Include in most tables:
+### Column Order and Audit Columns
+Follow `DATABASE_CONSTITUTION.md` Article V Section 4. Columns go in this order:
+1. Primary key column(s)
+2. `[Proxy]`, `[PartKey]` (Proxy-ID entity tables only)
+3. Foreign keys
+4. Business columns (a `[RowVersion] [rowversion]` concurrency column is the last of them)
+5. Audit columns, always last and in this order:
 ```sql
-[CreatedDate] DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
-[CreatedBy] NVARCHAR(50) NULL,
-[ModifiedDate] DATETIME2 NULL,
-[ModifiedBy] NVARCHAR(50) NULL
+[IsActive]      [bit]               NOT NULL,
+[IsDeleted]     [bit]               NOT NULL,
+[ModifiedDate]  [datetimeoffset](7) NOT NULL,
+[ModifiedById]  [uniqueidentifier]  NOT NULL,
+[CreatedDate]   [datetimeoffset](7) NOT NULL,
+[CreatedById]   [uniqueidentifier]  NOT NULL,
+[DEX_ROW_TS]    [datetimeoffset](7) NOT NULL,
+[DEX_ROW]       [bigint] IDENTITY(1,1) NOT NULL  -- only when the PK is not an identity column
 ```
-
-### Soft Delete
-```sql
-[IsDeleted] BIT NOT NULL DEFAULT 0,
-[DeletedDate] DATETIME2 NULL,
-[DeletedBy] NVARCHAR(50) NULL
-```
+`ALTER TABLE ... ADD` puts a column after `DEX_ROW_TS`/`DEX_ROW`, so adding a column to an existing table means recreating it.
 
 ### Foreign Key Pattern
 

@@ -27,6 +27,7 @@ BEGIN
         [CreatedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_TransactionStatuses_CreatedDate] DEFAULT (SYSDATETIMEOFFSET()),
         [CreatedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_TransactionStatuses_CreatedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
         [DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_TransactionStatuses_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
+        [DEX_ROW] [bigint] IDENTITY(1,1) NOT NULL,
         CONSTRAINT [PK_TransactionStatuses] PRIMARY KEY CLUSTERED ([TransactionStatusID] ASC)
     );
     PRINT 'Created [MCH].[TransactionStatuses]';

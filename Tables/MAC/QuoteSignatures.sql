@@ -24,10 +24,13 @@ BEGIN
     CREATE TABLE [MAC].[QuoteSignatures]
     (
         [QuoteSignatureID] [bigint] IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] [int] NOT NULL,
-        [QuoteId] [bigint] NOT NULL,
         [Proxy] [varchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
+        [DealerTenantId] [int] NOT NULL,
+        [QuoteId] [bigint] NOT NULL,
+        -- The Good Faith Estimate the customer was sent.
+        [UnsignedDocumentId] [bigint] NULL,
+        [SignedDocumentId] [bigint] NULL,
         -- SHA-256 (hex) of the token in the emailed link. The token itself is never stored.
         [TokenHash] [char](64) NOT NULL,
         -- Pending (link usable until ExpiresAt), Signed, or Revoked (a newer link was sent, or the quote
@@ -38,8 +41,6 @@ BEGIN
         [SentDate] [datetimeoffset](7) NOT NULL,
         -- Never later than the quote's ValidUntil.
         [ExpiresAt] [datetimeoffset](7) NOT NULL,
-        -- The Good Faith Estimate the customer was sent.
-        [UnsignedDocumentId] [bigint] NULL,
         [FirstViewedDate] [datetimeoffset](7) NULL,
         [LastViewedDate] [datetimeoffset](7) NULL,
         [ViewCount] [int] NOT NULL CONSTRAINT [DF_QuoteSignatures_ViewCount] DEFAULT ((0)),
@@ -55,7 +56,6 @@ BEGIN
         [SignatureImage] [varbinary](max) NULL,
         -- The ESIGN consent wording the customer agreed to, exactly as shown.
         [ConsentText] [nvarchar](2000) NULL,
-        [SignedDocumentId] [bigint] NULL,
         -- SHA-256 (hex) of the final signed PDF, also in DOC.Documents.Sha256.
         [SignedPdfSha256] [char](64) NULL,
         [RevokedDate] [datetimeoffset](7) NULL,

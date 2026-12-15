@@ -16,10 +16,10 @@ BEGIN
     CREATE TABLE [AFL].[Affiliates]
     (
         [AffiliateID] [bigint] IDENTITY(1,1) NOT NULL,
-        [DealerTenantId] [int] NOT NULL,
-        [AffiliateTypeId] [int] NOT NULL,
         [Proxy] [varchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
+        [DealerTenantId] [int] NOT NULL,
+        [AffiliateTypeId] [int] NOT NULL,
         [UserId] [uniqueidentifier] NULL,
         [AffiliateCode] [varchar](20) NOT NULL,
         [FirstName] [nvarchar](50) NOT NULL,
