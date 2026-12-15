@@ -349,7 +349,7 @@ Follow `DATABASE_CONSTITUTION.md` Article V Section 4. Columns go in this order:
 1. Primary key column(s)
 2. `[Proxy]`, `[PartKey]` (Proxy-ID entity tables only)
 3. Foreign keys
-4. Business columns
+4. Business columns (a `[RowVersion] [rowversion]` concurrency column is the last of them)
 5. Audit columns, always last and in this order:
 ```sql
 [IsActive]      [bit]               NOT NULL,

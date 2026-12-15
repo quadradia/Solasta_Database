@@ -217,7 +217,7 @@ Before committing, every migration must be:
 | 1 | **Primary Key** | Identity/PK column(s) always first |
 | 2 | **Proxy-ID** | `[Proxy]` then `[PartKey]`, right after the PK (entity tables only, see Article XV) |
 | 3 | **Foreign Keys** | All FK columns right after the PK (and Proxy/PartKey), grouped together |
-| 4 | **Business Columns** | Payload/domain-specific columns |
+| 4 | **Business Columns** | Payload/domain-specific columns. A `[RowVersion] [rowversion]` concurrency column is the last of them, right before `[IsActive]` |
 | 5 | **Audit Columns** | Always last — see required set below |
 
 **Required audit column order (bottom of every table):**
