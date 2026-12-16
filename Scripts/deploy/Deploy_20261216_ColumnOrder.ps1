@@ -6,6 +6,7 @@
     Runs only these migrations, in order, through Deploy_Migrations.ps1 with -MigrationFilter set to each exact file
     name and -StopOnError:
       20261216_0100_CreateGEN_spTableRebuildColumnOrder   creates GEN.spTableRebuildColumnOrder
+      20261216_0112_FixACE_trgAutoGen_MasterFileAccounts_CUD  fixes a trigger that still read DealerId
       20261216_0110 .. 0225_RebuildColumnOrder_<SCHEMA>   one per schema (ACC, ACE, AFL, AUD, CME, DOC, FNE, GEN,
                                                           INE, MAC, MAS, MCH, MSG, QAL, RSU, SEC)
 
@@ -110,7 +111,8 @@ $DeployScript = Join-Path $PSScriptRoot 'Deploy_Migrations.ps1'
 $Plan = @(
     [pscustomobject]@{ Name = '20261216_0100_CreateGEN_spTableRebuildColumnOrder'; Requires = @() },
     [pscustomobject]@{ Name = '20261216_0110_RebuildColumnOrder_ACC'; Requires = @('20261216_0100_CreateGEN_spTableRebuildColumnOrder') },
-    [pscustomobject]@{ Name = '20261216_0115_RebuildColumnOrder_ACE'; Requires = @('20261216_0110_RebuildColumnOrder_ACC') },
+    [pscustomobject]@{ Name = '20261216_0112_FixACE_trgAutoGen_MasterFileAccounts_CUD'; Requires = @() },
+    [pscustomobject]@{ Name = '20261216_0115_RebuildColumnOrder_ACE'; Requires = @('20261216_0110_RebuildColumnOrder_ACC', '20261216_0112_FixACE_trgAutoGen_MasterFileAccounts_CUD') },
     [pscustomobject]@{ Name = '20261216_0120_RebuildColumnOrder_AFL'; Requires = @('20261216_0115_RebuildColumnOrder_ACE') },
     [pscustomobject]@{ Name = '20261216_0125_RebuildColumnOrder_AUD'; Requires = @('20261216_0120_RebuildColumnOrder_AFL') },
     [pscustomobject]@{ Name = '20261216_0130_RebuildColumnOrder_CME'; Requires = @('20261216_0125_RebuildColumnOrder_AUD') },
