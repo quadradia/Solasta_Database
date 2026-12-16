@@ -8,6 +8,8 @@
  * Dependencies: ACC.fxGetContextUserTable, AUD.AuditActions, AUD.AuditActionColumns
  * Author: Andres E. Sosa
  * Created: 2017-09-27
+ * Changed: 20261216_0112 reads DealerTenantId (the column was renamed from DealerId, so the old trigger
+ *          could no longer run or be recreated).
  ******************************************************************************/
 
 IF OBJECT_ID('[ACE].[trgAutoGen_MasterFileAccounts_CUD]', 'TR') IS NOT NULL
@@ -21,8 +23,8 @@ BEGIN
     /**************
 	 * INITIALIZE
 	 **************/
-    DECLARE @UserID UNIQUEIDENTIFIER, @UserGuidMasked VARCHAR(50), @DealerId INT;
-    SELECT @UserID = UserID, @UserGuidMasked = UserGuidMasked, @DealerId = DealerId
+    DECLARE @UserID UNIQUEIDENTIFIER, @UserGuidMasked VARCHAR(50), @DealerTenantId INT;
+    SELECT @UserID = UserID, @UserGuidMasked = UserGuidMasked, @DealerTenantId = DealerTenantId
     FROM [ACC].[fxGetContextUserTable]();
     DECLARE @DeletedTable TABLE (PKID VARCHAR(50) NOT NULL);
     INSERT INTO @DeletedTable
@@ -48,7 +50,7 @@ BEGIN
                     MFD.MasterFileAccountID AS PKID
 			, CAST(MasterFileAccountID AS NVARCHAR(500)) AS MasterFileAccountID
 			, CAST(MasterFileId AS NVARCHAR(500)) AS MasterFileId
-			, CAST(DealerId AS NVARCHAR(500)) AS DealerId
+			, CAST(DealerTenantId AS NVARCHAR(500)) AS DealerTenantId
 			, CAST(CustomerTypeId AS NVARCHAR(500)) AS CustomerTypeId
 			, CAST(LeadId AS NVARCHAR(500)) AS LeadId
 			, CAST(Lead2Id AS NVARCHAR(500)) AS Lead2Id
@@ -69,7 +71,7 @@ BEGIN
 			ColumnNewValue FOR ColumnName IN (
 			MasterFileAccountID
 			, MasterFileId
-			, DealerId
+			, DealerTenantId
 			, CustomerTypeId
 			, LeadId
 			, Lead2Id
@@ -100,7 +102,7 @@ BEGIN
                     MFD.MasterFileAccountID AS PKID
 			, CAST(MasterFileAccountID AS NVARCHAR(500)) AS MasterFileAccountID
 			, CAST(MasterFileId AS NVARCHAR(500)) AS MasterFileId
-			, CAST(DealerId AS NVARCHAR(500)) AS DealerId
+			, CAST(DealerTenantId AS NVARCHAR(500)) AS DealerTenantId
 			, CAST(CustomerTypeId AS NVARCHAR(500)) AS CustomerTypeId
 			, CAST(LeadId AS NVARCHAR(500)) AS LeadId
 			, CAST(Lead2Id AS NVARCHAR(500)) AS Lead2Id
@@ -121,7 +123,7 @@ BEGIN
 			ColumnOldValue FOR ColumnName IN (
 			MasterFileAccountID
 			, MasterFileId
-			, DealerId
+			, DealerTenantId
 			, CustomerTypeId
 			, LeadId
 			, Lead2Id
