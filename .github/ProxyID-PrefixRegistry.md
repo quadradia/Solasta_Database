@@ -92,7 +92,7 @@ A Proxy-ID takes the form:
 
 | Prefix | TypeId | TypeName | Type Table | Description | Registered |
 |--------|--------|----------|------------|-------------|------------|
-| `ATTK` | — | Task | *(none; `ACT.Tasks.Proxy`)* | A staff task (call, follow-up, install) tied to a lead, customer, quote or invoice | 2026-12-17 |
+| `ATTK` | — | Task | *(none; `ACT.StaffTasks.Proxy`)* | A staff task (call, follow-up, install) tied to a lead, customer, quote or invoice | 2026-12-17 |
 
 ### ACE — Customer Entities
 

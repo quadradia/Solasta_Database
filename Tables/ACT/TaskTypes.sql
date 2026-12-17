@@ -7,7 +7,7 @@
  * Author: Andres Sosa
  * Created: 2026-12-17
  * Dependencies: ACC.DealerTenants
- * Migrations: 20261217_1900_CreateACT_Tasks
+ * Migrations: 20261217_1900_CreateACT_StaffTasks
  ******************************************************************************/
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
