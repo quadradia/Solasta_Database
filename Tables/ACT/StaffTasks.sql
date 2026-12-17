@@ -19,7 +19,7 @@ IF OBJECT_ID(N'ACT.StaffTasks', N'U') IS NULL
 BEGIN
     CREATE TABLE [ACT].[StaffTasks]
     (
-        [TaskID] [bigint] IDENTITY(1,1) NOT NULL,
+        [StaffTaskID] [bigint] IDENTITY(1,1) NOT NULL,
         [Proxy] [varchar](100) NOT NULL,
         [PartKey] [varchar](6) NOT NULL,
         [DealerTenantId] [int] NOT NULL,
@@ -66,7 +66,7 @@ BEGIN
         [CreatedDate] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_StaffTasks_CreatedDate] DEFAULT (SYSDATETIMEOFFSET()),
         [CreatedById] [uniqueidentifier] NOT NULL CONSTRAINT [DF_StaffTasks_CreatedById] DEFAULT ('E6872B58-52B2-415C-A32B-45805F95A70A'),
         [DEX_ROW_TS] [datetimeoffset](7) NOT NULL CONSTRAINT [DF_StaffTasks_DEX_ROW_TS] DEFAULT (SYSDATETIMEOFFSET()),
-        CONSTRAINT [PK_StaffTasks] PRIMARY KEY CLUSTERED ([TaskID] ASC),
+        CONSTRAINT [PK_StaffTasks] PRIMARY KEY CLUSTERED ([StaffTaskID] ASC),
         CONSTRAINT [FK_StaffTasks_DealerTenants] FOREIGN KEY ([DealerTenantId]) REFERENCES [ACC].[DealerTenants] ([DealerTenantID]),
         CONSTRAINT [FK_StaffTasks_TaskTypes] FOREIGN KEY ([TaskTypeId]) REFERENCES [ACT].[TaskTypes] ([TaskTypeID]),
         CONSTRAINT [FK_StaffTasks_AssignedUsers] FOREIGN KEY ([AssignedToUserId]) REFERENCES [ACC].[Users] ([UserID]),
