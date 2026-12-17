@@ -6,13 +6,13 @@ Description: Staff tasks, phase 1 of "tasks and notifications" (a to-do list per
                ACT (schema)    Activities: tasks now, notifications in phase 2.
                ACT.TaskTypes   How a task is done (Call, Text, Email, To-do, Site Visit, Install, Service), per tenant,
                                seeded for every tenant. Team says which shared queue it falls in by default.
-               ACT.StaffTasks       One thing someone has to do, assigned to a user (AssignedToUserId) or left in a team's
+               ACT.StaffTasks  One thing someone has to do, assigned to a user (AssignedToUserId) or left in a team's
                                queue (Team: Sales, CSR, Install), tied to the lead, customer, quote, invoice,
                                appointment or conversation it is about. Goal (SetAppointment, QuoteFollowUp,
                                CollectPayment, CallBack) is what has to happen; the API closes a task when it does.
                                Source Manual, Rule (made by an automatic rule, RuleCode) or Import. RowVersion for
                                concurrent edits. Proxy prefix ATTK. Named StaffTasks, not Tasks: the generated
-                                    class Task would clash with System.Threading.Tasks.Task.
+                               class Task would clash with System.Threading.Tasks.Task.
                QAL.Leads       OwnerUserId: the staff member who owns the lead (whoever creates it in the admin app;
                                leads from the website, Meta and imports stay unowned until someone takes them).
                                Added at the end, then GEN.spTableRebuildColumnOrder puts it with the other FKs.
