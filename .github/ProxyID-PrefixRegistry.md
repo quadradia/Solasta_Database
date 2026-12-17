@@ -88,6 +88,12 @@ A Proxy-ID takes the form:
 |--------|--------|----------|------------|-------------|------------|
 | `DOCT` | 1 | General Document | `DOC.DocumentTypes` | General-purpose uploaded document, including contracts and engineering files | 2026-10-24 |
 
+### ACT — Activities
+
+| Prefix | TypeId | TypeName | Type Table | Description | Registered |
+|--------|--------|----------|------------|-------------|------------|
+| `ATTK` | — | Task | *(none; `ACT.Tasks.Proxy`)* | A staff task (call, follow-up, install) tied to a lead, customer, quote or invoice | 2026-12-17 |
+
 ### ACE — Customer Entities
 
 | Prefix | TypeId | TypeName | Type Table | Description | Registered |

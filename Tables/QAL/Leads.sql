@@ -9,6 +9,7 @@
  *              New-construction details (IsNewConstruction, builder, subdivision, lot, expected framing and
  *              completion dates) added by 20261204_0100_AddNewConstructionPhases; the lot's builder and plan in the
  *              builder program (BuilderId, BuilderPlanId) by 20261209_1900_AddQAL_Builders.
+ *              The lead's owner (OwnerUserId) by 20261217_1900_CreateACT_Tasks.
  * Author:
  * Created: 2026-03-13
  ******************************************************************************/
@@ -32,6 +33,8 @@ BEGIN
 		-- Builder program (20261209_1900): the lot's builder and plan. BuilderName stays for builders not in the program.
 		[BuilderId] [int] NULL,
 		[BuilderPlanId] [int] NULL,
+		-- 20261217_1900: the staff member who owns the lead (whoever created it in the admin app; NULL until someone takes it).
+		[OwnerUserId] [uniqueidentifier] NULL,
 		[SalesRepId] [varchar](10) NULL,
 		[LeadDispositionDateChange] [datetimeoffset](7) NULL,
 		[Prefix] [nvarchar](50) NULL,
@@ -123,6 +126,19 @@ FROM sys.foreign_keys
 WHERE name = 'FK_Leads_CustomerTypes')
 ALTER TABLE [QAL].[Leads]  WITH CHECK ADD  CONSTRAINT [FK_Leads_CustomerTypes] FOREIGN KEY([CustomerTypeId])
 REFERENCES [ACE].[CustomerTypes] ([CustomerTypeID])
+GO
+
+IF NOT EXISTS (SELECT *
+FROM sys.foreign_keys
+WHERE name = 'FK_Leads_OwnerUsers')
+ALTER TABLE [QAL].[Leads]  WITH CHECK ADD  CONSTRAINT [FK_Leads_OwnerUsers] FOREIGN KEY([OwnerUserId])
+REFERENCES [ACC].[Users] ([UserID])
+GO
+
+IF NOT EXISTS (SELECT *
+FROM sys.indexes
+WHERE name = 'IX_Leads_OwnerUserId' AND object_id = OBJECT_ID(N'QAL.Leads'))
+CREATE NONCLUSTERED INDEX [IX_Leads_OwnerUserId] ON [QAL].[Leads] ([OwnerUserId]) WHERE [OwnerUserId] IS NOT NULL
 GO
 
 IF NOT EXISTS (SELECT *
