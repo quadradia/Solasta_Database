@@ -47,6 +47,7 @@ A Proxy-ID takes the form:
 | `INE` | `IN**` | Inventory engine |
 | `QAL` | `QL**` | Qualified leads |
 | `RSU` | `RS**` | Resource & user management |
+| `WRK` | `WK**` | Workforce: installers, sales reps, pay |
 | `SEC` | `SC**` | Security & access control |
 
 > **Note on legacy prefixes:** Prefixes registered before this convention was established (`MSTR`, `QUAD`) are grandfathered and do not follow the namespace guidance. All new registrations must follow these rules.
@@ -137,6 +138,19 @@ A Proxy-ID takes the form:
 |--------|--------|----------|------------|-------------|------------|
 | `QLBD` | — | Builder | *(none; `QAL.Builders.Proxy`)* | A home builder in the new-construction builder program | 2026-12-09 |
 | `QLBP` | — | Builder plan | *(none; `QAL.BuilderPlans.Proxy`)* | A builder's floor plan with its drawing set and template measurement | 2026-12-09 |
+
+### WRK — Workforce
+
+| Prefix | TypeId | TypeName | Type Table | Description | Registered |
+|--------|--------|----------|------------|-------------|------------|
+| `WKTM` | — | Team member | *(none; `WRK.TeamMembers.Proxy`)* | An installer, helper or sales rep (employee or 1099 contractor) | 2026-12-18 |
+| `WKAT` | — | Agreement template | *(none; `WRK.AgreementTemplates.Proxy`)* | A kind of pay contract offered (per foot, per job, hourly, commission) | 2026-12-18 |
+| `WKAG` | — | Agreement | *(none; `WRK.Agreements.Proxy`)* | A pay contract a team member signed | 2026-12-18 |
+| `WKJB` | — | Install job | *(none; `WRK.InstallJobs.Proxy`)* | The install work for a sold lead, one per phase | 2026-12-18 |
+| `WKWL` | — | Work log | *(none; `WRK.WorkLogs.Proxy`)* | One day of one person's work on an install job | 2026-12-18 |
+| `WKEX` | — | Job expense | *(none; `WRK.InstallJobExpenses.Proxy`)* | A rental, tool or subcontractor cost on an install job | 2026-12-18 |
+| `WKER` | — | Earning | *(none; `WRK.Earnings.Proxy`)* | One line of installer pay, commission, bonus or chargeback | 2026-12-18 |
+| `WKPO` | — | Payout | *(none; `WRK.Payouts.Proxy`)* | A payment to a team member | 2026-12-18 |
 
 ---
 
