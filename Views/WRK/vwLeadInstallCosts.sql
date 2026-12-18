@@ -47,14 +47,19 @@ AS
         WHERE V.[LeadId] = L.[LeadID] AND V.[Status] <> 'Canceled'
     ) JC
     OUTER APPLY (
-        SELECT SUM(ML.[Quantity] * ISNULL(ML.[UnitCost], 0)
-                   * CASE WHEN TL.[LeadId] = L.[LeadID] THEN 1 ELSE -1 END) AS [MaterialCost]
-        FROM [INE].[Movements] MV
-        JOIN [INE].[MovementLines] ML ON ML.[MovementId] = MV.[MovementID]
-        LEFT JOIN [INE].[Locations] TL ON TL.[LocationID] = MV.[ToLocationId]
-        LEFT JOIN [INE].[Locations] FL ON FL.[LocationID] = MV.[FromLocationId]
-        WHERE (TL.[LeadId] = L.[LeadID] OR FL.[LeadId] = L.[LeadID])
-          AND NOT (TL.[LeadId] = L.[LeadID] AND FL.[LeadId] = L.[LeadID])
+        -- The sign is worked out in the derived table: SQL Server refuses an aggregate that mixes an
+        -- outer reference (L.LeadID) with inner columns (Msg 8124).
+        SELECT SUM(MC.[LineCost]) AS [MaterialCost]
+        FROM (
+            SELECT ML.[Quantity] * ISNULL(ML.[UnitCost], 0)
+                   * CASE WHEN TL.[LeadId] = L.[LeadID] THEN 1 ELSE -1 END AS [LineCost]
+            FROM [INE].[Movements] MV
+            JOIN [INE].[MovementLines] ML ON ML.[MovementId] = MV.[MovementID]
+            LEFT JOIN [INE].[Locations] TL ON TL.[LocationID] = MV.[ToLocationId]
+            LEFT JOIN [INE].[Locations] FL ON FL.[LocationID] = MV.[FromLocationId]
+            WHERE (TL.[LeadId] = L.[LeadID] OR FL.[LeadId] = L.[LeadID])
+              AND NOT (TL.[LeadId] = L.[LeadID] AND FL.[LeadId] = L.[LeadID])
+        ) MC
     ) M
     OUTER APPLY (
         SELECT SUM(CASE WHEN EA.[Kind] IN ('CommissionDeposit', 'CommissionFinal')
