@@ -26,6 +26,7 @@ The following schemas are defined for the SOL_MAIN database. Most schemas are cr
 | `MAS` | Monitoring Automation System | Alarm/monitoring account management. Stores MAS account details, panel types, monitoring station configurations, and premise addresses. | `MasAccounts`, `MonitoringStations`, `PremiseAddresses`, `MasAccountPanelTypes`, `MasAccountTemplates` |
 | `QAL` | Qualified Leads | Lead ingestion and qualification pipeline. Captures inbound lead records, their addresses, sources, and disposition status. | `Leads`, `LeadAddresses`, `LeadSources`, `LeadDispositions` |
 | `RSU` | Resource / User Workforce | Workforce and field-team management. Covers user resources, recruiting, team rosters, location assignments, seasons, and terminations. | `UserResources`, `UserRecruits`, `Teams`, `TeamLocations`, `Seasons`, `Terminations`, `UserTypes` |
+| `WRK` | Workforce | Solasta's installers, helpers and sales reps (employees and 1099 contractors): signed agreements and their pay terms, install jobs with crews, daily work logs and expenses, sales credits and floor prices, and the earnings ledger with its payouts. Created by `20261218_1900_CreateWRK_Workforce`; replaces RSU and CME for new work. | `TeamMembers`, `Agreements`, `InstallJobs`, `WorkLogs`, `Earnings`, `Payouts` |
 | `SEC` | Security | Table-level and row-level access control. Defines access levels and maps them to specific tables. | `AccessLevels`, `TableAccessLevels` |
 | `UTL` | Utility | Reusable helper functions and procedures shared across schemas. No standalone tables. | — |
 
