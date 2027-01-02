@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-    Loads the files build.py wrote into MAC.BuildingOutlines.
+    Loads the files build.py wrote into SOL_MAIN_DATA.GEO.BuildingOutlines.
 
 .DESCRIPTION
     Signs in with your Windows login, or with a SQL login: -Credential (Get-Credential) or -CredentialName, a login
     saved with ..\deploy\Save-DeployCredential.ps1. Never put a password on the command line. Each file is bulk copied into a temporary table and then
-    added to MAC.BuildingOutlines, skipping rows already there, so the script can be run again after a failure.
+    added to SOL_MAIN_DATA.GEO.BuildingOutlines, skipping rows already there, so the script can be run again after a failure.
     -RemoveOtherReleases then deletes the rows of every other Overture release (a refresh). Last, the table is
     rebuilt with page compression.
 
@@ -18,7 +18,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$Server,
-    [string]$Database = 'SOL_MAIN',
+    [string]$Database = 'SOL_MAIN_DATA',
     [string]$Folder = 'out',
     [System.Management.Automation.PSCredential]$Credential,
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$CredentialName,
@@ -91,10 +91,10 @@ CREATE TABLE #Load ([GridCell] bigint NOT NULL, [SourceId] varchar(64) NOT NULL,
         $copy.Close()
 
         $count = Invoke-Sql @"
-INSERT INTO [MAC].[BuildingOutlines] ([GridCell], [SourceId], [Source], [Release], [Points])
+INSERT INTO [GEO].[BuildingOutlines] ([GridCell], [SourceId], [Source], [Release], [Points])
 SELECT l.[GridCell], l.[SourceId], l.[Source], '$release', l.[Points]
 FROM #Load AS l
-WHERE NOT EXISTS (SELECT 1 FROM [MAC].[BuildingOutlines] AS b
+WHERE NOT EXISTS (SELECT 1 FROM [GEO].[BuildingOutlines] AS b
                   WHERE b.[GridCell] = l.[GridCell] AND b.[SourceId] = l.[SourceId] AND b.[Release] = '$release');
 SELECT @@ROWCOUNT;
 "@
@@ -107,7 +107,7 @@ SELECT @@ROWCOUNT;
     if ($RemoveOtherReleases) {
         $removed = 0
         do {
-            $count = Invoke-Sql "DELETE TOP (50000) FROM [MAC].[BuildingOutlines] WHERE [Release] <> '$release'; SELECT @@ROWCOUNT;"
+            $count = Invoke-Sql "DELETE TOP (50000) FROM [GEO].[BuildingOutlines] WHERE [Release] <> '$release'; SELECT @@ROWCOUNT;"
             $removed += $count
         } while ($count -gt 0)
         Write-Host ("Removed {0:N0} rows of older releases." -f $removed)
@@ -117,11 +117,11 @@ SELECT @@ROWCOUNT;
         # Rows added one batch at a time leave half-compressed pages; a rebuild packs them (about 0.5 GB for Utah).
         # The table is locked while it runs, under a minute for Utah.
         Write-Host 'Compressing the table...'
-        Invoke-Sql 'ALTER INDEX [IX_BuildingOutlines_Cell] ON [MAC].[BuildingOutlines] REBUILD WITH (DATA_COMPRESSION = PAGE);' | Out-Null
+        Invoke-Sql 'ALTER INDEX [IX_BuildingOutlines_Cell] ON [GEO].[BuildingOutlines] REBUILD WITH (DATA_COMPRESSION = PAGE);' | Out-Null
     }
 
-    $total = Invoke-Sql "SELECT COUNT_BIG(*) FROM [MAC].[BuildingOutlines] WHERE [Release] = '$release';"
-    Write-Host ("MAC.BuildingOutlines now holds {0:N0} rows of release {1}." -f $total, $release)
+    $total = Invoke-Sql "SELECT COUNT_BIG(*) FROM [GEO].[BuildingOutlines] WHERE [Release] = '$release';"
+    Write-Host ("SOL_MAIN_DATA.GEO.BuildingOutlines now holds {0:N0} rows of release {1}." -f $total, $release)
 }
 finally {
     $connection.Close()

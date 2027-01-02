@@ -1,8 +1,9 @@
-# Building outlines (MAC.BuildingOutlines)
+# Building outlines (SOL_MAIN_DATA.GEO.BuildingOutlines)
 
 Our own copy of [Overture Maps](https://overturemaps.org) building outlines, so the public AI quoting server
 (`mcp.mysolasta.com`) can measure a home that OpenStreetMap has not drawn. The API serves them at
-`GET api/public/building-outlines`; the table comes from migration `20270102_1845_CreateMAC_BuildingOutlines`.
+`GET api/public/building-outlines`, reading SOL_MAIN's `MAC.vwBuildingOutlines`. The table lives in its own database,
+`SOL_MAIN_DATA` (`Databases/SOL_MAIN_DATA`), created by `Scripts/deploy/Deploy_20270102_1845_SOL_MAIN_DATA_BuildingOutlines.ps1`.
 
 Overture's buildings combine OpenStreetMap, Esri Community Maps and Microsoft building footprints. They are
 licensed ODbL: anything that shows a measurement from them credits
@@ -10,13 +11,14 @@ licensed ODbL: anything that shows a measurement from them credits
 
 ## Load or refresh
 
-On a Windows PC with Python 3.11+ and a Windows login that can write to SOL_MAIN:
+On a Windows PC with Python 3.11+, after the deploy wrapper has run on that server:
 
 ```powershell
 cd Scripts\BuildingOutlines
 pip install pyarrow shapely requests
 python build.py --out out                 # Utah, latest release: about 10 minutes, 1.7 million rows
-.\Load-BuildingOutlines.ps1 -Server <server> -Folder out
+.\Load-BuildingOutlines.ps1 -Server DESKTOP-GAHBRKG -Folder out                      # Dev, Windows auth
+.\Load-BuildingOutlines.ps1 -Server SOLITMDB001 -CredentialName Prod -Folder out    # Prod, saved SQL login
 ```
 
 - `build.py --bbox=west,south,east,north` builds another area (write `=`, because the values are negative);

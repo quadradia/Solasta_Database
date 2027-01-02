@@ -1,16 +1,21 @@
 ﻿<#
 .SYNOPSIS
-    Applies 20270102_1845_CreateMAC_BuildingOutlines (our own copy of building outlines), first to local Dev and then to Prod.
+    Creates the SOL_MAIN_DATA database (building outlines) and SOL_MAIN's view of it, first on local Dev and then on Prod.
 
 .DESCRIPTION
-    Runs only this migration, through Deploy_Migrations.ps1 with -MigrationFilter set to its exact file name and
+    First runs Databases\SOL_MAIN_DATA\Create_SOL_MAIN_DATA.sql against master: it creates the SOL_MAIN_DATA
+    database (recovery SIMPLE) with the GEO schema and an empty GEO.BuildingOutlines table, and gives the API's
+    login (solasta-api, where it exists) read access to GEO. It only creates what is missing, so it is safe to
+    run again.
+
+    Then runs only migration 20270102_1845_CreateMAC_vwBuildingOutlines in SOL_MAIN, through Deploy_Migrations.ps1 with -MigrationFilter set to its exact file name and
     -StopOnError, so older migrations that are still pending and known to fail (e.g. 20260506_1200) are never touched.
 
-    It creates one empty table, MAC.BuildingOutlines. No existing table or row changes. The outlines are loaded
-    afterwards with Scripts\BuildingOutlines (build.py, then Load-BuildingOutlines.ps1).
+    It adds the view MAC.vwBuildingOutlines. No existing table or row changes. The outlines are loaded afterwards
+    with Scripts\BuildingOutlines (build.py, then Load-BuildingOutlines.ps1).
 
     Before running, the script checks its prerequisites in dbo.SchemaVersion and stops if one is missing.
-    After running, it checks that the migration is recorded and the table exists.
+    After running, it checks that the migration is recorded and the table and view exist.
     Prod asks you to type the server and database name before anything runs.
 
 .PARAMETER Environment
@@ -39,16 +44,16 @@
 
 .EXAMPLE
     # 1. Local Dev
-    .\Deploy_20270102_1845_MAC_BuildingOutlines.ps1 -Environment Dev
+    .\Deploy_20270102_1845_SOL_MAIN_DATA_BuildingOutlines.ps1 -Environment Dev
 
 .EXAMPLE
     # 2. Prod: preview, then run
-    .\Deploy_20270102_1845_MAC_BuildingOutlines.ps1 -Environment Prod -ServerInstance "SOLITMDB001" -Credential (Get-Credential) -WhatIf
-    .\Deploy_20270102_1845_MAC_BuildingOutlines.ps1 -Environment Prod -ServerInstance "SOLITMDB001" -Credential (Get-Credential)
+    .\Deploy_20270102_1845_SOL_MAIN_DATA_BuildingOutlines.ps1 -Environment Prod -ServerInstance "SOLITMDB001" -Credential (Get-Credential) -WhatIf
+    .\Deploy_20270102_1845_SOL_MAIN_DATA_BuildingOutlines.ps1 -Environment Prod -ServerInstance "SOLITMDB001" -Credential (Get-Credential)
 
 .NOTES
     Needs Invoke-Sqlcmd (SqlServer or SQLPS module), as Deploy_Migrations.ps1 does.
-    Run this before deploying the API version that maps MAC.BuildingOutlines.
+    Run this before deploying the API version that maps MAC.vwBuildingOutlines.
 #>
 
 [CmdletBinding()]
@@ -93,11 +98,12 @@ if ($CredentialName) {
 }
 
 $DeployScript = Join-Path $PSScriptRoot 'Deploy_Migrations.ps1'
+$CreateDataScript = Join-Path $PSScriptRoot '..\..\Databases\SOL_MAIN_DATA\Create_SOL_MAIN_DATA.sql'
 
 # The migrations to run, in order, each with the migrations it depends on.
 $Plan = @(
     [pscustomobject]@{
-        Name     = '20270102_1845_CreateMAC_BuildingOutlines'
+        Name     = '20270102_1845_CreateMAC_vwBuildingOutlines'
         Requires = @()
     }
 )
@@ -122,7 +128,7 @@ function Get-Applied {
 }
 
 Write-Host ''
-Write-Host "=== Building outlines (MAC.BuildingOutlines): $Environment ($ServerInstance / $Database) ===" -ForegroundColor Cyan
+Write-Host "=== Building outlines (SOL_MAIN_DATA): $Environment ($ServerInstance / $Database) ===" -ForegroundColor Cyan
 
 # --- Pre-checks -----------------------------------------------------------------------------------------------
 $applied = Get-Applied
@@ -156,7 +162,7 @@ if ($pending.Count -eq 0) {
 
 if ($WhatIf) {
     Write-Host ''
-    Write-Host "WhatIf: would run $($pending.Count) migration(s) above, in that order. Nothing changed." -ForegroundColor Cyan
+    Write-Host "WhatIf: would run $CreateDataScript against master, then $($pending.Count) migration(s) above, in that order. Nothing changed." -ForegroundColor Cyan
     exit 0
 }
 
@@ -184,6 +190,14 @@ if ($Credential) {
     $deployArgs['Password'] = $Credential.GetNetworkCredential().Password
 }
 
+Write-Host ''
+Write-Host '--> Databases\SOL_MAIN_DATA\Create_SOL_MAIN_DATA.sql (on master)' -ForegroundColor Cyan
+$masterParams = Get-SqlParams
+$masterParams['Database'] = 'master'
+$masterParams['QueryTimeout'] = 600
+Invoke-Sqlcmd @masterParams -InputFile (Resolve-Path $CreateDataScript).Path -Verbose -ErrorAction Stop 4>&1 |
+    ForEach-Object { Write-Host "    $_" }
+
 foreach ($step in $pending) {
     Write-Host ''
     Write-Host "--> $($step.Name)" -ForegroundColor Cyan
@@ -208,11 +222,20 @@ foreach ($step in $Plan) {
     }
 }
 
-$check = Invoke-Query "SELECT CASE WHEN OBJECT_ID(N'MAC.BuildingOutlines', N'U') IS NULL THEN 0 ELSE 1 END AS TableExists;"
+$check = Invoke-Query @"
+SELECT CASE WHEN OBJECT_ID(N'SOL_MAIN_DATA.GEO.BuildingOutlines', N'U') IS NULL THEN 0 ELSE 1 END AS TableExists,
+       CASE WHEN OBJECT_ID(N'MAC.vwBuildingOutlines', N'V') IS NULL THEN 0 ELSE 1 END AS ViewExists;
+"@
 if ($check.TableExists -eq 1) {
-    Write-Host "  [ok]   MAC.BuildingOutlines exists" -ForegroundColor Green
+    Write-Host "  [ok]   SOL_MAIN_DATA.GEO.BuildingOutlines exists" -ForegroundColor Green
 } else {
-    Write-Host "  [FAIL] MAC.BuildingOutlines is missing" -ForegroundColor Red
+    Write-Host "  [FAIL] SOL_MAIN_DATA.GEO.BuildingOutlines is missing" -ForegroundColor Red
+    $ok = $false
+}
+if ($check.ViewExists -eq 1) {
+    Write-Host "  [ok]   MAC.vwBuildingOutlines exists" -ForegroundColor Green
+} else {
+    Write-Host "  [FAIL] MAC.vwBuildingOutlines is missing" -ForegroundColor Red
     $ok = $false
 }
 
