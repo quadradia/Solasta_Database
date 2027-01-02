@@ -35,6 +35,14 @@
     Load the SQL login saved with Save-DeployCredential.ps1 under this name (DPAPI, your Windows account only),
     instead of -Credential.
 
+.PARAMETER AdminCredential
+    An administrator login (sysadmin, such as sa) for Create_SOL_MAIN_DATA.sql only: the deploy login is db_owner of
+    SOL_MAIN only and cannot create a database. Needed while SOL_MAIN_DATA does not exist; once it does, the script
+    is skipped unless an administrator login is given. On Dev (Windows auth) none is needed.
+
+.PARAMETER AdminCredentialName
+    Load the administrator login saved with Save-DeployCredential.ps1 under this name, instead of -AdminCredential.
+
 .PARAMETER ConfirmTarget
     For Prod, the 'server/database' text you would otherwise type at the prompt. It must match exactly; use it only
     when you have already decided to run against that database (for example when you ask Claude to run it).
@@ -48,8 +56,8 @@
 
 .EXAMPLE
     # 2. Prod: preview, then run
-    .\Deploy_20270102_1845_SOL_MAIN_DATA_BuildingOutlines.ps1 -Environment Prod -ServerInstance "SOLITMDB001" -Credential (Get-Credential) -WhatIf
-    .\Deploy_20270102_1845_SOL_MAIN_DATA_BuildingOutlines.ps1 -Environment Prod -ServerInstance "SOLITMDB001" -Credential (Get-Credential)
+    .\Deploy_20270102_1845_SOL_MAIN_DATA_BuildingOutlines.ps1 -Environment Prod -ServerInstance "SOLITMDB001" -CredentialName Prod -AdminCredential (Get-Credential) -WhatIf
+    .\Deploy_20270102_1845_SOL_MAIN_DATA_BuildingOutlines.ps1 -Environment Prod -ServerInstance "SOLITMDB001" -CredentialName Prod -AdminCredential (Get-Credential)
 
 .NOTES
     Needs Invoke-Sqlcmd (SqlServer or SQLPS module), as Deploy_Migrations.ps1 does.
@@ -76,6 +84,13 @@ param(
     [string]$CredentialName,
 
     [Parameter(Mandatory = $false)]
+    [System.Management.Automation.PSCredential]$AdminCredential,
+
+    [Parameter(Mandatory = $false)]
+    [ValidatePattern('^[A-Za-z0-9_.-]+$')]
+    [string]$AdminCredentialName,
+
+    [Parameter(Mandatory = $false)]
     [string]$ConfirmTarget,
 
     [Parameter(Mandatory = $false)]
@@ -95,6 +110,13 @@ if ($CredentialName) {
     $savedPath = Join-Path $env:APPDATA "Solasta\DeployCredentials\$CredentialName.xml"
     if (-not (Test-Path $savedPath)) { throw "No saved login '$CredentialName'. Run .\Save-DeployCredential.ps1 -Name $CredentialName first." }
     $Credential = Import-Clixml -Path $savedPath
+}
+
+if ($AdminCredentialName) {
+    if ($AdminCredential) { throw 'Use -AdminCredential or -AdminCredentialName, not both.' }
+    $adminPath = Join-Path $env:APPDATA "Solasta\DeployCredentials\$AdminCredentialName.xml"
+    if (-not (Test-Path $adminPath)) { throw "No saved login '$AdminCredentialName'. Run .\Save-DeployCredential.ps1 -Name $AdminCredentialName first." }
+    $AdminCredential = Import-Clixml -Path $adminPath
 }
 
 $DeployScript = Join-Path $PSScriptRoot 'Deploy_Migrations.ps1'
@@ -155,14 +177,27 @@ if ($missing.Count -gt 0) {
     exit 1
 }
 
-if ($pending.Count -eq 0) {
+$dataExists = [bool]((Invoke-Query "SELECT CASE WHEN DB_ID(N'SOL_MAIN_DATA') IS NULL THEN 0 ELSE 1 END AS DataExists;").DataExists)
+# Windows auth on Dev is normally an administrator; a SQL deploy login needs -AdminCredential for a new database.
+$runCreate = (-not $dataExists) -or [bool]$AdminCredential -or (-not $Credential)
+if ((-not $dataExists) -and $Credential -and (-not $AdminCredential)) {
+    Write-Host ''
+    Write-Host 'Stopping: SOL_MAIN_DATA does not exist yet, and the deploy login cannot create a database.' -ForegroundColor Red
+    Write-Host 'Give an administrator login for that step: -AdminCredential (Get-Credential) or -AdminCredentialName <name>.' -ForegroundColor Red
+    exit 1
+}
+if ($dataExists) { Write-Host '  [exists]  database SOL_MAIN_DATA' -ForegroundColor DarkGray }
+else { Write-Host '  [pending] database SOL_MAIN_DATA' -ForegroundColor Yellow }
+
+if ($pending.Count -eq 0 -and -not $runCreate) {
     Write-Host 'Nothing to do: the migration is already applied.' -ForegroundColor Green
     exit 0
 }
 
 if ($WhatIf) {
     Write-Host ''
-    Write-Host "WhatIf: would run $CreateDataScript against master, then $($pending.Count) migration(s) above, in that order. Nothing changed." -ForegroundColor Cyan
+    $createText = if ($runCreate) { "$CreateDataScript against master, then " } else { '' }
+    Write-Host "WhatIf: would run $createText$($pending.Count) migration(s) above, in that order. Nothing changed." -ForegroundColor Cyan
     exit 0
 }
 
@@ -190,13 +225,21 @@ if ($Credential) {
     $deployArgs['Password'] = $Credential.GetNetworkCredential().Password
 }
 
-Write-Host ''
-Write-Host '--> Databases\SOL_MAIN_DATA\Create_SOL_MAIN_DATA.sql (on master)' -ForegroundColor Cyan
-$masterParams = Get-SqlParams
-$masterParams['Database'] = 'master'
-$masterParams['QueryTimeout'] = 600
-Invoke-Sqlcmd @masterParams -InputFile (Resolve-Path $CreateDataScript).Path -Verbose -ErrorAction Stop 4>&1 |
-    ForEach-Object { Write-Host "    $_" }
+if ($runCreate) {
+    Write-Host ''
+    Write-Host '--> Databases\SOL_MAIN_DATA\Create_SOL_MAIN_DATA.sql (on master)' -ForegroundColor Cyan
+    $masterParams = @{ ServerInstance = $ServerInstance; Database = 'master'; QueryTimeout = 600 }
+    $createLogin = if ($AdminCredential) { $AdminCredential } else { $Credential }
+    if ($createLogin) {
+        $masterParams['Username'] = $createLogin.UserName
+        $masterParams['Password'] = $createLogin.GetNetworkCredential().Password
+    }
+    Invoke-Sqlcmd @masterParams -InputFile (Resolve-Path $CreateDataScript).Path -Verbose -ErrorAction Stop 4>&1 |
+        ForEach-Object { Write-Host "    $_" }
+} else {
+    Write-Host ''
+    Write-Host '--> SOL_MAIN_DATA already exists; Create_SOL_MAIN_DATA.sql skipped (give -AdminCredential to run it again).' -ForegroundColor DarkGray
+}
 
 foreach ($step in $pending) {
     Write-Host ''

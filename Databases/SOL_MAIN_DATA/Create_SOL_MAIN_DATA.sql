@@ -7,7 +7,8 @@
  *                                     Community Maps and Microsoft footprints), filed under each 1/500-degree
  *                                     grid cell a building's box touches. Loaded by Scripts/BuildingOutlines;
  *                                     the API reads it through SOL_MAIN's MAC.vwBuildingOutlines.
- *              Safe to run again: it only creates what is missing. Run it connected to master; the deploy
+ *              Safe to run again: it only creates what is missing. Run it connected to master, as an administrator
+ *              (sysadmin, or dbcreator for a new database; the deploy login is db_owner of SOL_MAIN only); the deploy
  *              wrapper Scripts/deploy/Deploy_20270102_1845_SOL_MAIN_DATA_BuildingOutlines.ps1 does, before the
  *              SOL_MAIN migration that adds the view.
  *              The API's SQL login (solasta-api, when it exists on this server) gets read access to GEO:
@@ -25,11 +26,11 @@ SET XACT_ABORT ON;
 IF DB_ID(N'SOL_MAIN_DATA') IS NULL
 BEGIN
     CREATE DATABASE [SOL_MAIN_DATA];
-    PRINT 'Created database [SOL_MAIN_DATA]';
+    IF DB_ID(N'SOL_MAIN_DATA') IS NULL
+        THROW 50000, 'SOL_MAIN_DATA was not created. Run this as an administrator (sysadmin or dbcreator).', 1;
+    ALTER DATABASE [SOL_MAIN_DATA] SET RECOVERY SIMPLE;
+    PRINT 'Created database [SOL_MAIN_DATA] (recovery SIMPLE)';
 END;
-GO
-
-ALTER DATABASE [SOL_MAIN_DATA] SET RECOVERY SIMPLE;
 GO
 
 USE [SOL_MAIN_DATA];
@@ -88,6 +89,17 @@ BEGIN
 END;
 IF DATABASE_PRINCIPAL_ID(N'solasta-api') IS NOT NULL
     GRANT SELECT ON SCHEMA::[GEO] TO [solasta-api];
+GO
+
+-- The deploy login (solasta-deploy, Scripts/deploy/New-DeployLogin.ps1) owns SOL_MAIN_DATA too, so the SOL_MAIN
+-- migration can see GEO.BuildingOutlines and Load-BuildingOutlines.ps1 can load it with -CredentialName Prod.
+IF SUSER_ID(N'solasta-deploy') IS NOT NULL AND DATABASE_PRINCIPAL_ID(N'solasta-deploy') IS NULL
+BEGIN
+    CREATE USER [solasta-deploy] FOR LOGIN [solasta-deploy];
+    PRINT 'Created user [solasta-deploy]';
+END;
+IF DATABASE_PRINCIPAL_ID(N'solasta-deploy') IS NOT NULL
+    ALTER ROLE [db_owner] ADD MEMBER [solasta-deploy];
 GO
 
 PRINT 'SOL_MAIN_DATA is ready.';
