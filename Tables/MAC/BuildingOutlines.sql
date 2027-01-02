@@ -40,7 +40,6 @@ BEGIN
         CONSTRAINT [PK_BuildingOutlines] PRIMARY KEY NONCLUSTERED ([BuildingOutlineID] ASC)
     );
 
-    CREATE UNIQUE CLUSTERED INDEX [UX_BuildingOutlines_Cell] ON [MAC].[BuildingOutlines] ([GridCell], [SourceId], [Release]);
-    CREATE NONCLUSTERED INDEX [IX_BuildingOutlines_Release] ON [MAC].[BuildingOutlines] ([Release]);
+    CREATE CLUSTERED INDEX [IX_BuildingOutlines_Cell] ON [MAC].[BuildingOutlines] ([GridCell]) WITH (DATA_COMPRESSION = PAGE);
 END;
 GO

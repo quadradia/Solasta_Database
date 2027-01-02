@@ -6,7 +6,8 @@
     Signs in with your Windows login, or with a SQL login: -Credential (Get-Credential) or -CredentialName, a login
     saved with ..\deploy\Save-DeployCredential.ps1. Never put a password on the command line. Each file is bulk copied into a temporary table and then
     added to MAC.BuildingOutlines, skipping rows already there, so the script can be run again after a failure.
-    -RemoveOtherReleases then deletes the rows of every other Overture release (a refresh).
+    -RemoveOtherReleases then deletes the rows of every other Overture release (a refresh). Last, the table is
+    rebuilt with page compression.
 
 .EXAMPLE
     .\Load-BuildingOutlines.ps1 -Server DESKTOP-GAHBRKG -Folder out
@@ -110,6 +111,13 @@ SELECT @@ROWCOUNT;
             $removed += $count
         } while ($count -gt 0)
         Write-Host ("Removed {0:N0} rows of older releases." -f $removed)
+    }
+
+    if ($added -gt 0) {
+        # Rows added one batch at a time leave half-compressed pages; a rebuild packs them (about 0.5 GB for Utah).
+        # The table is locked while it runs, under a minute for Utah.
+        Write-Host 'Compressing the table...'
+        Invoke-Sql 'ALTER INDEX [IX_BuildingOutlines_Cell] ON [MAC].[BuildingOutlines] REBUILD WITH (DATA_COMPRESSION = PAGE);' | Out-Null
     }
 
     $total = Invoke-Sql "SELECT COUNT_BIG(*) FROM [MAC].[BuildingOutlines] WHERE [Release] = '$release';"

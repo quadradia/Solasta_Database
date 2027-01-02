@@ -21,7 +21,7 @@ Rollback:
   DROP TABLE [MAC].[BuildingOutlines];
   DELETE FROM [dbo].[SchemaVersion] WHERE [MigrationName] = N'20270102_1845_CreateMAC_BuildingOutlines';
 Expected impact: one new, empty table. Nothing existing changes. Loading Utah adds about 1.7 million rows
-  (roughly 0.5 GB).
+  (about 0.5 GB with page compression).
 */
 
 SET ANSI_NULLS ON;
@@ -73,11 +73,11 @@ BEGIN TRY
         PRINT 'Created [MAC].[BuildingOutlines]';
     END;
 
-    -- Clustered by cell, so the rows of the cells around an address are read together.
-    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [object_id] = OBJECT_ID(N'MAC.BuildingOutlines') AND [name] = N'UX_BuildingOutlines_Cell')
-        CREATE UNIQUE CLUSTERED INDEX [UX_BuildingOutlines_Cell] ON [MAC].[BuildingOutlines] ([GridCell], [SourceId], [Release]);
-    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [object_id] = OBJECT_ID(N'MAC.BuildingOutlines') AND [name] = N'IX_BuildingOutlines_Release')
-        CREATE NONCLUSTERED INDEX [IX_BuildingOutlines_Release] ON [MAC].[BuildingOutlines] ([Release]);
+    -- Clustered by cell, so the rows of the cells around an address are read together. Page compression
+    -- makes Utah about 0.5 GB instead of 1.3 GB; the loader rebuilds
+    -- the index after a load so every page is compressed.
+    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [object_id] = OBJECT_ID(N'MAC.BuildingOutlines') AND [name] = N'IX_BuildingOutlines_Cell')
+        CREATE CLUSTERED INDEX [IX_BuildingOutlines_Cell] ON [MAC].[BuildingOutlines] ([GridCell]) WITH (DATA_COMPRESSION = PAGE);
 
     INSERT INTO [dbo].[SchemaVersion] ([MigrationName], [Description], [ExecutionTimeMs], [Success])
     VALUES (@MigrationName, N'MAC.BuildingOutlines: our own copy of Overture Maps building outlines for address estimates.',

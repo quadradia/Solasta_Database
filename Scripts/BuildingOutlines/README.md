@@ -21,7 +21,8 @@ python build.py --out out                 # Utah, latest release: about 10 minut
 
 - `build.py --bbox=west,south,east,north` builds another area (write `=`, because the values are negative);
   `--release 2026-12-16.0` picks a release instead of the latest.
-- `Load-BuildingOutlines.ps1` can be run again after a failure: rows already loaded are skipped.
+- `Load-BuildingOutlines.ps1` can be run again after a failure: rows already loaded are skipped. It ends by
+  rebuilding the table with page compression, which locks it for under a minute.
 - A refresh (Overture publishes about monthly): build a newer release, then load it with
   `-RemoveOtherReleases`, which deletes the older release's rows once the new one is in.
 - `out\` is large (about 450 MB for Utah) and is not needed after loading. Never commit it.
