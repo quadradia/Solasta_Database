@@ -134,3 +134,6 @@ publish/
 temp/
 tmp/
 *.tmp
+
+# Building outlines built by Scripts/BuildingOutlines/build.py
+Scripts/BuildingOutlines/out*/
